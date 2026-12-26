@@ -2736,6 +2736,54 @@ body.light{ --accent-blue-ink:#34608B; }
     #grafoEnf .ge-col.at .ge-libro{ position:sticky; top:calc(var(--en-cab-h, 0px) - 10px); z-index:2; background:var(--night);
       width:fit-content; margin-left:auto; }   /* ronda 55b: la caja (y su fondo), del ancho del nombre: no tapa las líneas */
   }
+  /* ─── ronda 58 ─── */
+  /* B7: la barra de la ficha, encima del renglón de la Reina-Valera (que lleva z-index 6 por su menú) */
+  #panel:not(.pantalla) > #panel-body > .ficha-nav, #panel > #panel-body > .ficha-nav{ z-index:8; }
+  /* B6: Entre Testamentos, cada libro en su grupo: el nombre pegado no pasa de su libro */
+  #grafoEnf .ge-lib{ display:block; }
+  #grafoEnf .ge-col.at .ge-lib > .ge-libro{ z-index:1; }   /* al irse con su libro, pasa por detrás del encabezado de las columnas */
+  /* B8: Palabras, en Columnas: la tarjeta angosta, apilada */
+  #lexSide .lx-par.lx-card{ container-type:inline-size; }
+  /* B5: «Su red» en la tablet: la lista, abajo del dibujo (redEncuadrar le pone .abajo); el zoom, arriba de ella */
+  @media (min-width:720px){
+    #redLista.on.abajo{ top:auto; left:0; width:auto; height:min(42vh, 460px); border-left:0; border-top:1px solid var(--line-dim); }
+    body:has(#redLista.on.abajo) #zoomControls{ right:24px !important; bottom:calc(min(42vh, 460px) + 12px) !important; }
+  }
+  @container (max-width: 300px){
+    #lexSide .lx-par-f{ grid-template-columns:minmax(0, 1fr); gap:2px; }
+    #lexSide .lx-card .lx-puente{ min-height:0; padding:2px 0; }
+    #lexSide .lx-card .lx-puente::before{ display:none; }
+    #lexSide .lx-card .lx-puente span{ max-width:none; }
+  }
+  /* A4: «Comparar» en el teléfono: esquinas comunes, el contenido adentro, «✕»; la lista deja lugar abajo */
+  #compTray .comp-cerrar{ display:none; }
+  @media (max-width: 719px){
+    #compTray{ left:8px; right:8px; bottom:8px; transform:none; max-width:none; border-radius:12px; padding:8px 40px 8px 12px; }
+    #compTray .comp-chip{ max-width:100%; }
+    #compTray .comp-cerrar{ display:inline-flex; position:absolute; top:2px; right:2px; min-width:36px; min-height:36px; align-items:center;
+      justify-content:center; background:none; border:0; color:var(--parchment-dim); font-size:var(--t-4); cursor:pointer; }
+    body.comp-on #indexLayer::after, body.comp-on #selLayer::after, body.comp-on #recLayer::after, body.comp-on #mapaLayer::after,
+    body.comp-on #catredLayer::after{ content:""; display:block; height:var(--comp-h, 0px); }
+  }
+  /* C2: «Borrar todo lo guardado…», en varios renglones si no entra */
+  .ac .ac-borrar{ height:auto; min-height:32px; max-width:100%; white-space:normal; text-align:left; }
+  /* C10: «Opciones» de Palabras, en el teléfono, con margen */
+  @media (max-width: 720px){ #lexSide .lx-opc > .lx-ctl{ padding:10px 14px; } }
+  /* C12: el panel cerrado, sin su sombra en el borde */
+  #panel:not(.open){ box-shadow:none; }
+  /* C9: Entre Testamentos, los títulos crecen con la letra (eran 14 y 13 px fijos; su cita sí crecía) */
+  #grafoEnf .ge-t{ font-size:calc(0.875rem * var(--letra)); }
+  @media (max-width:719px){ #grafoEnf .ge-t{ font-size:calc(0.8125rem * var(--letra)); } }
+  /* C11: Por libro, en la compu y la tablet: la fila sin frase no se parte (la estrella o el tema caían solos al renglón de abajo);
+     el título largo baja de renglón dentro de su lugar */
+  @media (min-width:720px){
+    #indexLayer .idx-row:not(:has(> .idx-frase)){ flex-wrap:nowrap; }
+    #indexLayer .idx-row:not(:has(> .idx-frase)) .idx-title{ white-space:normal; }
+  }
+  /* C15: Mi selección impresa, lugar para «60.» (el 6 salía mordido) */
+  @media print{ #selImprimir ol{ padding-left:28pt; } }
+  /* C13: la ayuda del buscador, con «…» si no entra */
+  #search{ text-overflow:ellipsis; }
   /* ─── ronda 56 (D-199, D-200) ─── */
   /* c1: la etiqueta del tipo de conexión se toca: el subrayado de guiones de las siglas (.glosa-b) */
   button.cx-tipo{ text-decoration-line:underline; text-decoration-style:dashed; text-decoration-thickness:1px; text-underline-offset:3px; }
@@ -2790,6 +2838,7 @@ body.light{ --accent-blue-ink:#34608B; }
       <script>try { if (localStorage.getItem("jeb-theme") === "light"){ document.body.classList.add("light"); document.getElementById("themeToggle").textContent = "🌙"; } } catch (e) {}</script>
       <span class="hdr-menu-w"><button id="hdrMore" class="hbtn icon" title="Más" aria-label="Más" aria-haspopup="true" aria-expanded="false" onclick="hdrMenuToggle()">⋯</button>
         <div id="hdrMenu" class="hdr-menu" role="menu" hidden>
+          <button type="button" role="menuitem" class="hm-tel hm-sel" onclick="hdrMenuCerrar(); selIr()">Mi selección</button>
           <button type="button" role="menuitem" class="hm-tel" onclick="hdrMenuCerrar(); advToggle(true)">Filtros<span class="hm-n"></span></button>
           <div class="hm-letra" role="group" aria-label="Tamaño de la letra de toda la página"><span class="letra-c"><span class="letra-t">Letra</span><button type="button" role="menuitemradio" data-l="0" aria-checked="true" aria-label="Letra normal" onclick="letraPoner(0)">A</button><button type="button" role="menuitemradio" data-l="1" aria-checked="false" aria-label="Letra grande" onclick="letraPoner(1)">A</button><button type="button" role="menuitemradio" data-l="2" aria-checked="false" aria-label="Letra muy grande" onclick="letraPoner(2)">A</button></span></div>
           <button type="button" role="menuitem" class="hm-tel hm-tema" onclick="hdrMenuCerrar(); document.getElementById('themeToggle').click()">Modo claro</button>
@@ -3552,6 +3601,7 @@ const canonMax = Math.max(...rawNodes.map(n => n.canonIdx));
 const canonSorted = [...rawNodes].sort((a,b) => a.canonIdx - b.canonIdx);
 
 // ronda 54 (D-196): el número de un círculo de Por tema, del color que mejor se lee sobre su relleno, con su borde si hace falta
+function catTagLetra(c){ const k = (catColors[c] || "").slice(10, -1); return k ? `;color:var(--cat-${k}-num)` : ""; }   // ronda 58 (C6)
 function catNumEstilo(c){ const k = (catColors[c] || "").slice(10, -1); return k ? `fill:var(--cat-${k}-num);stroke:var(--cat-${k}-halo)` : ""; }
 // ---------- Vista índice: lista completa en HTML (no SVG), agrupada por
 // libro en orden canónico. Construida una sola vez; el filtrado solo
@@ -5531,13 +5581,16 @@ function redEncuadrar(altoCabecera = headerH()){
   if (!redDatos || layoutMode !== "grafo") return;
   const b = redG.node().getBBox(); if (!b.width) return;
   const tel = grafoTel(), lista = document.getElementById("redLista");
+  const abajoT = !tel && innerWidth < 1100; lista.classList.toggle("abajo", abajoT);   // ronda 58 (B5): en la tablet, la lista abajo del dibujo
   const top = altoCabecera + 14, pad = tel ? 10 : 24;
-  const derecha = !tel && lista.classList.contains("on") ? lista.offsetWidth + 12 : 0;
-  const abajo = tel && lista.classList.contains("on") ? Math.max(0, height - lista.getBoundingClientRect().top) + 6 : 0;
+  const derecha = !tel && !abajoT && lista.classList.contains("on") ? lista.offsetWidth + 12 : 0;
+  const abajo = (tel || abajoT) && lista.classList.contains("on") ? Math.max(0, height - lista.getBoundingClientRect().top) + 6 : 0;
   const availW = width - derecha - pad * 2, availH = height - top - abajo - pad;
   let k = Math.min(tel ? 1 : 1.6, availW / b.width, availH / b.height);   // ronda 24: en la compu, crece hasta llenar
   const kmin = 0.88;   // la letra de las filas no baja de 11 px (12,5 × 0,88): si no entra, se alinea arriba y se desplaza
-  const cabe = k >= kmin; if (!cabe) k = kmin;
+  // ronda 58 (B5): si no entra, a lo ancho del lugar que deja la lista (hasta 0,55: antes quedaba en 0,88 y la lista tapaba la derecha)
+  if (k < kmin) k = Math.max(0.55, Math.min(kmin, availW / b.width));
+  const cabe = b.height * k <= availH + 0.5;
   const tx = pad + (b.width * k < availW ? (availW - b.width * k) / 2 : 0) - k * b.x;
   const ty = top + (cabe ? (availH - b.height * k) / 2 : 0) - k * b.y;
   const t = d3.zoomIdentity.translate(tx, ty).scale(k);
@@ -5767,6 +5820,7 @@ function reArea(){
 }
 function reAreaRot(){ const A = reArea(); return { clip: headerH(), izq: A.izq, top: A.top, der: A.izq + A.w, abajo: A.top + A.h }; }
 function reEncuadrar(){
+  document.getElementById("redLista").classList.remove("abajo");   // ronda 58 (B5): la red entera, como siempre
   const D = reActual; if (!D) return;
   const [x0, y0, x1, y1] = D.caja, A = reArea();
   const k = Math.min(A.w / (x1 - x0), A.h / (y1 - y0), 3); D.k0 = k;
@@ -6408,8 +6462,8 @@ function grafoEnfRender(){
   const item = (n, ref) => `<button class="ge-t${isVisible(n) ? "" : " fuera"}" data-id="${n.id}" style="--c:${catColors[n.cat] || catColors["Sin categoría"]}">${escHtml(n.title)}<span class="ge-r">${escHtml(ref)}</span></button>`;
   const verso = n => n.ref.replace(/^.*?(\d+:\d+.*)$/, "$1");
   const lista = (ns, libros) => { let out = "", lib = null;
-    ns.forEach(n => { if (libros && n.book !== lib){ lib = n.book; out += `<div class="ge-libro" data-book="${escHtml(lib)}">${escHtml(lib)}</div>`; } out += item(n, libros ? verso(n) : n.ref); });
-    return out; };
+    ns.forEach(n => { if (libros && n.book !== lib){ out += (lib === null ? "" : "</div>") + `<div class="ge-lib"><div class="ge-libro" data-book="${escHtml(n.book)}">${escHtml(n.book)}</div>`; lib = n.book; } out += item(n, libros ? verso(n) : n.ref); });
+    return out + (libros && lib !== null ? "</div>" : ""); };   // ronda 58 (B6): cada libro, en su grupo (el nombre pegado no pasa de su libro)
   const AT = N.filter(n => n.testamento === "AT"), NT = N.filter(n => n.testamento === "NT");
   const corto = b => libroCorto(b);
   // la tira: todos los libros con algún vínculo entre Testamentos (los que no tienen filas, más tenues: ahí se cuentan los
@@ -6626,7 +6680,7 @@ function entreExtras(){
       bt.setAttribute("aria-description", CAPAS.filter(c => x.capas[c.k]).map(c => x.capas[c.k] + " " + capaPor(c.k, x.capas[c.k])).join(", "));
       bt.title = `${b}: ${x.n} ${x.n === 1 ? "vínculo" : "vínculos"} de «${nodeById[grafoEnfSel].title}» que no se ${x.n === 1 ? "ve" : "ven"} en las columnas (${bt.getAttribute("aria-description")})`; });
     const nota = grafoEnf.querySelector(".en-tira-nota");
-    if (nota){ const n = Object.values(libros).reduce((s, x) => s + x.n, 0);
+    if (nota){ const n = grafoTel() ? Object.values(libros).reduce((s, x) => s + x.n, 0) : 0;   // ronda 58 (C4): en la compu no hay tira de libros con números
       nota.hidden = !n; nota.textContent = n ? `Los números sobre los libros: ${grafoPlural(n, "vínculo", "vínculos")} de «${nodeById[grafoEnfSel].title}» con títulos que no están en las columnas (de capas apagadas o de libros sin fila). Tocá el libro para ir.` : ""; }
   }
 }
@@ -8934,6 +8988,9 @@ function refCoincide(d, q){
 // ════ ronda 42 (D-124): el buscador — la tabla de equivalencias, las palabras chicas, un error de tipeo y las referencias ════
 const BUSCA_CHICAS = new Set(["de", "del", "la", "las", "el", "los", "lo", "en", "a", "al", "y", "e", "o", "u", "que", "por", "sus", "su",
   "un", "una", "unos", "unas", "con", "para", "se", "mi", "me"]);
+// ronda 58 (A1): las palabras de una pregunta («quién es Jesús»): no cuentan si queda otra, salvo que lo escrito entero esté en un título
+const BUSCA_PREGUNTA = new Set(["quien", "quienes", "cual", "cuales", "como", "donde", "cuando", "es", "son", "fue", "fueron", "era", "eran",
+  "ser", "sera", "esta", "estan", "hay"]);
 const BUSCA_SIN_TIPEO = new Set(["siloe"]);   // Siloé (Jn 9:7) no es Siloh (#10) ni «silo»: la coordinación, fila 73 de la prueba
 const BUSCA_MARCA = { anuncio: "profecia", figura: "tipologia" };
 let buscaEq = null, buscaVoc = null;
@@ -9011,6 +9068,9 @@ function buscaConsulta(raw){
     else buscaLimpia(t.word).split(" ").filter(Boolean).forEach(w => W.push(w));
   });
   const P = []; W.forEach(w => buscaArreglar(w).split(" ").forEach(x => P.push(x)));
+  // ronda 58 (A1): lo escrito entero, en un título: la frase va primero (no se sacan las palabras de pregunta)
+  const frase = W.join(" "), exacta = W.length > 1 && rawNodes.some(d => buscaTit(d).includes(frase));
+  const chica = s => s.k === "txt" && (BUSCA_CHICAS.has(s.w) || (!exacta && BUSCA_PREGUNTA.has(s.w)));
   const E = buscaTabla(), S = [];
   for (let i = 0; i < P.length;){
     let hecho = false;
@@ -9029,14 +9089,15 @@ function buscaConsulta(raw){
     if (!hecho){ S.push({ k: "txt", w: P[i] }); i++; }
   }
   // una referencia, si todo lo que queda (sin lo que se deja de lado) lo es: «isaías 53», «1 corintios 15»
-  const cuenta = S.filter(s => s.k !== "vacia" && !(s.k === "txt" && BUSCA_CHICAS.has(s.w)));
+  const cuenta = S.filter(s => s.k !== "vacia" && !chica(s));
   if (cuenta.some(s => /\d/.test(s.w)) && cuenta.every(s => s.k === "ref" || s.k === "txt")){
     const q = refQuery(cuenta.map(s => s.w).join(" "));
     if (q) return especiales.concat([{ ref: q }]);
   }
   const marcas = [...new Set(S.filter(s => s.k === "marca" && s.lectura).map(s => s.lectura))].map(l => ({ word: "lectura:" + l }));
   let texto = S.filter(s => s.k === "alts" || s.k === "txt" || s.k === "ref");
-  const llenas = texto.filter(s => !(s.k === "txt" && BUSCA_CHICAS.has(s.w)));
+  let llenas = texto.filter(s => !chica(s));
+  if (!llenas.length) llenas = texto.filter(s => !(s.k === "txt" && BUSCA_CHICAS.has(s.w)));   // ronda 58: solo chicas y de pregunta («el que era»): como antes
   if (llenas.length || marcas.length || especiales.length) texto = llenas;   // las palabras chicas, fuera si queda otra cosa
   if (!texto.length && !marcas.length && !especiales.length) texto = S.filter(s => s.k === "vacia").map(s => ({ k: "txt", w: s.w }));   // solo «qué significa»
   return buscaAmpliar(especiales.concat(marcas, texto.map(s => ({ word: s.w, alts: s.alts || [s.w], ...(s.k === "txt" ? { suelta: true } : {}) }))));
@@ -9463,6 +9524,7 @@ function selRefrescar(){
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.textContent = selEtiqueta(on); b.title = selTitulo(on); });
   const o = document.querySelector('#modeSelect option[value="seleccion"]'), n = selVivos().length;
   if (o) o.textContent = n ? `Mi selección (${n})` : "Mi selección";
+  { const m = document.querySelector("#hdrMenu .hm-sel"); if (m) m.textContent = n ? `Mi selección (${n})` : "Mi selección"; }   // ronda 58 (10)
   { const c = document.getElementById("selCuenta"); if (c) c.textContent = n ? ` (${n})` : ""; }   // ronda 27: en la barra
   if (layoutMode === "seleccion") selRender();
 }
@@ -9475,6 +9537,12 @@ function selAviso(texto, conVer){
   t.classList.add("on"); clearTimeout(selAvisoTimer); selAvisoTimer = setTimeout(() => t.classList.remove("on"), 4500);
 }
 function selAvisoNotas(){ if (selVivos().some(x => (x.nota || "").trim())) selAviso(PRIV_EXPORTA); }   // ronda 41 (D-130)
+// ronda 58 (A3): al abrir «Agregar nota» o «Tu nota», el foco va al cuadro, con el cursor al final
+document.addEventListener("click", e => {
+  const s = e.target.closest && e.target.closest("#selLayer .sel-nota-l > summary"); if (!s || s.parentNode.open) return;
+  setTimeout(() => { const t = s.parentNode.open && s.parentNode.querySelector("textarea.sel-nota"); if (!t) return;
+    t.focus(); const n = t.value.length; t.setSelectionRange(n, n); }, 0);
+});
 function selIr(){ closePanel(); document.getElementById("modeSelect").value = "seleccion"; setMode("seleccion"); syncHeader(); applyFilters(); urlSync(); }
 function selNotaDe(id){ const x = selItems.find(x => x.id === String(id)); return x ? x.nota.trim() : ""; }
 function selFichaUrl(id){ return SITIO_URL + "t/" + id + ".html"; }
@@ -9859,13 +9927,16 @@ function fichaConexVer(b){
 // traer más de un marcador (#9 tiene [NOTA] y [TIPOLOGIA]) y sale como dos.
 // ronda 6: «#N» en una nota pasa al nombre del título; en la ficha, enlazado. Un
 // número que ya no existe (una baja) queda como está: es historia de la curación.
+// ronda 58 (C14): el enlace a otra ficha dentro de un texto, un <a> que se parte en renglones como el texto
+function fichaVinculo(id, html){ return `<a class="ficha-link" href="#id=${encodeURIComponent(id)}" onclick='return fichaVinculoIr(event, ${JSON.stringify(String(id))})'>${html}</a>`; }
+function fichaVinculoIr(e, id){ if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return true; e.preventDefault(); openPanel(nodeById[id]); return false; }
 function notaEnlaces(txt, d, enlazar){
   return txt.replace(/#(\d+)\b/g, (m, n) => {
     const t = nodeById[n];
     if (!t) return m;
     const ft = fichaTitulo(t), nombre = "«" + escHtml(ft.sub ? `${ft.t} (${ft.sub})` : ft.t) + "»";   // ronda 56 (c2): con su traducción
     if (!enlazar || t.id === d.id) return nombre;
-    return `<button type="button" class="ficha-link" onclick='openPanel(nodeById[${JSON.stringify(t.id)}])'>${nombre}</button>`;
+    return fichaVinculo(t.id, nombre);   // ronda 58 (C14)
   });
 }
 // ronda 25 (4): «(H5251)» y «, H3070)» fuera de la nota en el estudio (son de A7; quedan en el taller)
@@ -9906,7 +9977,7 @@ function glosaMarcar(html, d, campo){
     if (c !== campo || glosaUsadas.has(clave) || !(glosarioDatos()[clave] || {}).texto) return;
     const e = escHtml(w); let dentro = 0;
     html = html.replace(/(<\/?([a-z]+)[^>]*>)|([^<]+)/gi, (m, tag, nombre, txt) => {
-      if (tag){ if (/^button$/i.test(nombre)) dentro += tag[1] === "/" ? -1 : 1; return m; }
+      if (tag){ if (/^(button|a)$/i.test(nombre)) dentro += tag[1] === "/" ? -1 : 1; return m; }   // ronda 58 (C14): y el <a>
       if (dentro || glosaUsadas.has(clave)) return m;
       const i = txt.indexOf(e); if (i < 0) return m;
       glosaUsadas.add(clave);
@@ -10170,7 +10241,7 @@ function fichaGemelos(d){
   const k = (d.title || "").trim().toLowerCase();
   const otros = rawNodes.filter(n => n.id !== d.id && (n.title || "").trim().toLowerCase() === k);
   if (!otros.length) return "";
-  const enl = otros.map(t => `<button type="button" class="ficha-link" onclick='openPanel(nodeById[${JSON.stringify(t.id)}])'>${escHtml(t.ref)}</button>`);
+  const enl = otros.map(t => fichaVinculo(t.id, escHtml(t.ref)));   // ronda 58 (C14)
   const lista = enl.length === 1 ? enl[0] : enl.slice(0, -1).join(", ") + " y " + enl[enl.length - 1];
   return `<div class="ficha-gemelo">${otros.length === 1 ? "Hay otro" : "Hay otros " + otros.length} «${escHtml(fichaTitulo(d).t)}» en ${lista}.</div>`;
 }
@@ -10405,10 +10476,13 @@ function idxOrdenVista(pool){
 }
 function fichaNav(d){
   const enLector = !!lector && lector.ids.includes(d.id);
+  // ronda 58 (A2): abierta desde Mi selección, recorre la selección
+  const enSel = !enLector && layoutMode === "seleccion" && selVivos().some(x => x.id === d.id);
   let pool;
   if (enLector) pool = lector.ids.map(i => nodeById[i]).filter(Boolean);
+  else if (enSel) pool = selVivos().map(x => nodeById[x.id]).filter(Boolean);
   else { pool = isFiltered() ? idxOrdenVista(canonSorted.filter(isVisible)) : canonSorted; if (!pool.some(n => n.id === d.id)) pool = canonSorted; }   // ronda 55 (C17)
-  const enFiltro = !enLector && pool !== canonSorted;   // ronda 24: la ficha está en el recorte; si no, la cuenta es del catálogo
+  const enFiltro = !enLector && !enSel && pool !== canonSorted;   // ronda 24: la ficha está en el recorte; si no, la cuenta es del catálogo
   const i = pool.findIndex(n => n.id === d.id), prev = pool[i - 1], next = pool[i + 1];
   if (enLector) lector.actual = d.id;
   const tope = fichaPila.length ? fichaPila[fichaPila.length - 1] : null;
@@ -10417,6 +10491,7 @@ function fichaNav(d){
     ? `<button type="button" class="ficha-link fn-paso" onclick='fichaIr(${JSON.stringify(n.id)})' title="${escHtml(n.title + " · " + n.ref)}" aria-label="${et}: ${escHtml(n.title)}">${txt}</button>`
     : `<button type="button" class="ficha-link fn-paso" disabled aria-label="${et}">${txt}</button>`;
   const pos = enLector ? `${lector.origen ? `<span class="fn-origen">${escHtml(lector.origen)}</span> · ` : ""}${i + 1} de ${pool.length}`
+                       : enSel ? `<span class="fn-origen">Mi selección</span> · ${i + 1} de ${pool.length}`
                        : `${i + 1} de ${pool.length}${enFiltro ? " (filtro)" : ""}`;
   return `<nav class="ficha-nav${enLector ? " en-lector" : ""}" data-nav aria-label="Pasar de ficha">
     ${lector && !enLector ? `<button type="button" class="ficha-link fn-volver" onclick="lectorVolver()">← Volver a la lectura${lector.origen ? " (" + escHtml(lector.origen) + ")" : ""}</button>` : ""}
@@ -11678,7 +11753,9 @@ const COMP_COLORS = ["var(--gold)", "var(--accent-blue)", "var(--ok)", "#A67CC9"
 
 function compSave(){ try { localStorage.setItem("jeb-compare", JSON.stringify(compSet)); } catch (e) {} }
 function compHas(id){ return compSet.includes(id); }
+let compCerrado = false;   // ronda 58 (A4): el lector cerró el recuadro (vuelve cuando elige o saca un título)
 function compToggle(id){
+  compCerrado = false;
   if (compHas(id)) compSet = compSet.filter(x => x !== id);
   else { if (compSet.length >= COMP_MAX) compSet.shift(); compSet.push(id); }
   compSave(); renderCompTray();
@@ -11687,14 +11764,15 @@ function compToggle(id){
 function compUseFiltered(){
   const vis = rawNodes.filter(isVisible);
   if (vis.length < 2 || vis.length > COMP_MAX) return;
-  compSet = vis.map(n => n.id); compSave(); renderCompTray();
+  compSet = vis.map(n => n.id); compCerrado = false; compSave(); renderCompTray();
 }
 function compClear(){ compSet = []; compSave(); renderCompTray(); }
 function renderCompTray(){
   const tray = document.getElementById("compTray");
   const vis = rawNodes.filter(isVisible);
   const canUseFiltered = isFiltered() && vis.length >= 2 && vis.length <= COMP_MAX && !(vis.length === compSet.length && vis.every(n => compHas(n.id)));
-  if (!compSet.length && !canUseFiltered){ tray.style.display = "none"; requestAnimationFrame(zoomSobreBandeja); return; }   // ronda 56 (T2-02)
+  // ronda 58 (A4): en el teléfono, solo con algún título elegido, y no si el lector lo cerró
+  if ((!compSet.length && (!canUseFiltered || esTelefono())) || (compCerrado && esTelefono())){ tray.style.display = "none"; compHueco(); requestAnimationFrame(zoomSobreBandeja); return; }   // ronda 56 (T2-02)
   tray.style.display = "flex";
   tray.innerHTML = `
     <span class="comp-tray-label">Comparar</span>
@@ -11702,8 +11780,17 @@ function renderCompTray(){
     ${compSet.length < COMP_MAX ? `<span class="comp-hint">${compSet.length ? `${COMP_MAX - compSet.length} más como máximo` : "elegí 2 a 4 desde las fichas"}</span>` : ""}
     ${canUseFiltered ? `<button class="comp-btn ghost" onclick="compUseFiltered()">usar los ${vis.length} filtrados</button>` : ""}
     ${compSet.length ? `<button class="comp-btn ghost" onclick="compClear()">vaciar</button>` : ""}
-    <button class="comp-btn" ${compSet.length >= 2 ? "" : "disabled"} onclick="openCompare()">Comparar${compSet.length ? ` (${compSet.length})` : ""}</button>`;
+    <button class="comp-btn" ${compSet.length >= 2 ? "" : "disabled"} onclick="openCompare()">Comparar${compSet.length ? ` (${compSet.length})` : ""}</button>
+    <button type="button" class="comp-cerrar" onclick="compCerrar()" aria-label="Cerrar el recuadro de Comparar">✕</button>`;
+  compHueco();
   requestAnimationFrame(zoomSobreBandeja);   // ronda 56 (T2-02)
+}
+function compCerrar(){ compCerrado = true; renderCompTray(); }
+// ronda 58 (A4): mientras el recuadro está, en el teléfono, la lista deja abajo su alto (más 16 px) para ver lo que tapa
+function compHueco(){
+  const t = document.getElementById("compTray"), on = !!t && t.style.display !== "none" && esTelefono();
+  document.body.classList.toggle("comp-on", on);
+  if (on) document.body.style.setProperty("--comp-h", (t.offsetHeight + 16) + "px"); else document.body.style.removeProperty("--comp-h");
 }
 // ronda 56 (T2-02): si la bandeja de Comparar pisa el zoom, el zoom sube arriba de ella (su --zoom-bottom, en el elemento)
 function zoomSobreBandeja(){
@@ -11795,7 +11882,7 @@ function openCompare(){
         ${row("Qué significa", n => compCodes(n).map(c => { const g = compGlosa(n, c); return `<div class="comp-glosa"><b style="color:${groupColor[c] || "inherit"}">${compNom(c)}</b>${g.text ? ` <span>${esTaller() ? g.text : glosaSinCodigos(g.text)}</span>` : " <i>(sin glosa)</i>"}</div>`; }).join("") || "<i>—</i>")}
         ${row("Frecuencia en la Biblia", n => compCodes(n).map(c => { const g = compGlosa(n, c); return `<div><b>${compNom(c)}</b> ${g.freq ? `${g.freq} apariciones` : "<i>sin dato</i>"}</div>`; }).join("") || "<i>—</i>")}
         ${esTaller() ? row("Verificación", n => verifBadge(n) || n.verificacion || "") : ""}
-        ${row("Categorías", n => n.cats.map(c => `<span class="cat-tag" style="background:${catColors[c] || catColors["Sin categoría"]}">${c}</span>`).join(" "))}
+        ${row("Categorías", n => n.cats.map(c => `<span class="cat-tag" style="background:${catColors[c] || catColors["Sin categoría"]}${catTagLetra(c)}">${c}</span>`).join(" "))}
         ${row("Texto (Reina-Valera 1960)", n => n.texto ? `<div class="comp-texto">“${n.texto}”</div>` : "<i>—</i>")}
         ${items.some(n => n.texto && n.version === "RVR1960") ? `<tr><td colspan="${items.length + 1}"><div class="rvr-pie-osc" style="margin:10px 0 0; text-align:left;">${AVISO_RVR}</div></td></tr>` : ""}
         ${row("Notas", n => n.notas ? `<div class="comp-notas">${n.notas}</div>` : "<i>—</i>")}
