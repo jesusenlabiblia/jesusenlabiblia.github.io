@@ -2736,6 +2736,28 @@ body.light{ --accent-blue-ink:#34608B; }
     #grafoEnf .ge-col.at .ge-libro{ position:sticky; top:calc(var(--en-cab-h, 0px) - 10px); z-index:2; background:var(--night);
       width:fit-content; margin-left:auto; }   /* ronda 55b: la caja (y su fondo), del ancho del nombre: no tapa las líneas */
   }
+  /* ─── ronda 59 ─── */
+  /* C2: «Saltar al contenido», a la vista solo con el foco */
+  .saltar:not(:focus){ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .saltar:focus{ position:fixed; top:8px; left:8px; z-index:60; padding:10px 16px; border-radius:var(--r-btn); background:var(--gold-bright); color:var(--night);
+    font-size:var(--t-4); font-weight:600; text-decoration:none; }
+  /* A1: los títulos conectados son enlaces, con la letra de siempre */
+  a.cx-ti{ display:block; color:inherit; text-decoration:none; }
+  a.ev-link, #panel a.ev-link{ color:inherit; text-decoration:none; }
+  #panel a.ref-ir, #panel a.lx-ti, .comp-col-title a.comp-ir{ color:inherit; text-decoration:none; cursor:pointer; }
+  .comp-col-title a.comp-ir:hover{ color:var(--gold-bright); }
+  /* B6: la ayuda de los campos, sin transparencia (4,5:1 o más) */
+  ::placeholder, #search::placeholder{ color:var(--ink-3); opacity:1; }
+  .adv-check .n{ opacity:1; color:var(--ink-3); }
+  #reviewCount{ opacity:1 !important; }
+  body.light #mapaLayer .mp-maneras button.on{ color:#1a1710; }
+  /* C1: el borde de los campos donde se escribe o se elige, a 3:1; con el foco, dorado y el doble de ancho */
+  #search, #searchWrap #search, #advPanel input[type=text], #advPanel select, #selLayer .sel-nota, #mapaLayer .mp-ir select, #mapaLayer .mp-res-sel,
+  #grafoEnf .en-ir select, .cx-busca select, .cx-busca input, .cx-libro select, #lexSideQ, .idx-libro-q, .mark-field, select.hbtn, select.hsel{ border-color:var(--linea-reposo); }
+  #search:focus, #searchWrap #search:focus, #advPanel input[type=text]:focus, #advPanel select:focus, #selLayer .sel-nota:focus, .cx-busca input:focus, .cx-busca select:focus,
+  #lexSideQ:focus{ border-color:var(--gold-texto); box-shadow:0 0 0 1px var(--gold-texto); }
+  /* C9: el tipo de conexión de un recorrido, en el teléfono */
+  @media (max-width:719px){ #recLayer .rc-cx button.cx-tipo{ min-height:26px; } }
   /* ─── ronda 58 ─── */
   /* B7: la barra de la ficha, encima del renglón de la Reina-Valera (que lleva z-index 6 por su menú) */
   #panel:not(.pantalla) > #panel-body > .ficha-nav, #panel > #panel-body > .ficha-nav{ z-index:8; }
@@ -2801,12 +2823,13 @@ body.light{ --accent-blue-ink:#34608B; }
 <script>try { const i = parseInt(localStorage.getItem("jeb-letra"), 10) || 0, k = [1, 1.15, 1.3][i]; if (k && k !== 1){ document.documentElement.style.setProperty("--letra", k); document.documentElement.setAttribute("data-letra", i); } } catch (e) {}</script>
 </head>
 <body>
+<a class="saltar" id="saltar" href="#contenido" onclick="contenidoIr(); return false">Saltar al contenido</a>
 <div id="app">
   <header>
     <div class="header-row">
       <div class="brand">Jesús en la <em>Biblia</em></div>
       <span id="searchWrap"><input id="search" type="text" aria-label="Buscar un título, un versículo o un libro" placeholder='Buscar un título, un versículo o un libro' title='Texto libre (también la palabra hebrea o griega y su pronunciación), un código Strong (H2233) o una referencia (Is 9:6, Juan 3), o filtros con prefijo:&#10;  libro:isaías (o book:) · categoría:realeza (o cat:) · testamento:AT&#10;  lectura:lexico | profecia | tipologia&#10;  sujeto:cristo | yhwh | otro&#10;  conexion:cita | alusion | cumplimiento | figura | yhwh | continuidad&#10;Se combinan entre sí; sin valor (lectura:) trae las que no tienen dato.'><button id="searchClear" type="button" aria-label="Borrar la búsqueda" title="Borrar la búsqueda">✕</button></span>
-      <button id="advToggleBtn" class="hbtn" title="Filtros combinables: categoría, libro, testamento, verificación, tipología, texto">Filtros</button>
+      <button id="advToggleBtn" class="hbtn" aria-expanded="false" aria-controls="advPanel" title="Filtros combinables: categoría, libro, testamento, verificación, tipología, texto">Filtros</button>
       <select id="modeSelect" class="hbtn" aria-label="Vista">
         <optgroup label="Encontrar">
           <option value="indice">Por libro</option>
@@ -2834,21 +2857,21 @@ body.light{ --accent-blue-ink:#34608B; }
       <button id="selBtn" class="hbtn ghost" onclick="selIr()" title="Tu lista de títulos guardados">☆ Mi selección<span id="selCuenta"></span></button>
       <button id="searchBtn" class="hbtn icon" title="Buscar" aria-label="Buscar" onclick="hdrBuscar()"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       <span id="letraHdr" class="letra-c" role="group" aria-label="Tamaño de la letra de toda la página"><span class="letra-t">Letra</span><button type="button" data-l="0" aria-pressed="true" aria-label="Letra normal" onclick="letraPoner(0)">A</button><button type="button" data-l="1" aria-pressed="false" aria-label="Letra grande" onclick="letraPoner(1)">A</button><button type="button" data-l="2" aria-pressed="false" aria-label="Letra muy grande" onclick="letraPoner(2)">A</button></span>
-      <button id="themeToggle" class="hbtn icon" title="Modo claro/oscuro">☀</button>
+      <button id="themeToggle" class="hbtn icon" title="Modo claro/oscuro" aria-label="Cambiar a tema claro">☀</button>
       <script>try { if (localStorage.getItem("jeb-theme") === "light"){ document.body.classList.add("light"); document.getElementById("themeToggle").textContent = "🌙"; } } catch (e) {}</script>
-      <span class="hdr-menu-w"><button id="hdrMore" class="hbtn icon" title="Más" aria-label="Más" aria-haspopup="true" aria-expanded="false" onclick="hdrMenuToggle()">⋯</button>
-        <div id="hdrMenu" class="hdr-menu" role="menu" hidden>
-          <button type="button" role="menuitem" class="hm-tel hm-sel" onclick="hdrMenuCerrar(); selIr()">Mi selección</button>
-          <button type="button" role="menuitem" class="hm-tel" onclick="hdrMenuCerrar(); advToggle(true)">Filtros<span class="hm-n"></span></button>
-          <div class="hm-letra" role="group" aria-label="Tamaño de la letra de toda la página"><span class="letra-c"><span class="letra-t">Letra</span><button type="button" role="menuitemradio" data-l="0" aria-checked="true" aria-label="Letra normal" onclick="letraPoner(0)">A</button><button type="button" role="menuitemradio" data-l="1" aria-checked="false" aria-label="Letra grande" onclick="letraPoner(1)">A</button><button type="button" role="menuitemradio" data-l="2" aria-checked="false" aria-label="Letra muy grande" onclick="letraPoner(2)">A</button></span></div>
-          <button type="button" role="menuitem" class="hm-tel hm-tema" onclick="hdrMenuCerrar(); document.getElementById('themeToggle').click()">Modo claro</button>
-          <button type="button" role="menuitem" class="hm-tel hm-fold" onclick="hdrMenuCerrar(); idxFoldAll(true)">Plegar todos los libros</button>
-          <button type="button" role="menuitem" class="hm-tel hm-fold" onclick="hdrMenuCerrar(); idxFoldAll(false)">Desplegar todos los libros</button>
-          <button type="button" role="menuitem" onclick="hdrMenuCerrar(); acercaAbrir()">Acerca de</button>
-          <button type="button" role="menuitem" onclick="hdrMenuCerrar(); acercaIr('acNovedadesT')">Novedades</button>
-          <button type="button" role="menuitem" onclick="hdrMenuCerrar(); acercaIr('acCitaT')">Cómo citar</button>
-          <button type="button" role="menuitem" onclick="hdrMenuCerrar(); acercaIr('acPrivT')">Privacidad</button>
-          <button type="button" role="menuitem" class="hm-borrar" onclick="hdrMenuCerrar(); borrarGuardado()">Borrar todo lo guardado en este navegador</button>
+      <span class="hdr-menu-w"><button id="hdrMore" class="hbtn icon" title="Más" aria-label="Más" aria-expanded="false" aria-controls="hdrMenu" onclick="hdrMenuToggle()">⋯</button>
+        <div id="hdrMenu" class="hdr-menu" role="group" aria-label="Más" hidden>
+          <button type="button" class="hm-tel hm-sel" onclick="hdrMenuCerrar(); selIr()">Mi selección</button>
+          <button type="button" class="hm-tel" onclick="hdrMenuCerrar(); advToggle(true, true)">Filtros<span class="hm-n"></span></button>
+          <div class="hm-letra" role="group" aria-label="Tamaño de la letra de toda la página"><span class="letra-c"><span class="letra-t">Letra</span><button type="button" data-l="0" aria-pressed="true" aria-label="Letra normal" onclick="letraPoner(0)">A</button><button type="button" data-l="1" aria-pressed="false" aria-label="Letra grande" onclick="letraPoner(1)">A</button><button type="button" data-l="2" aria-pressed="false" aria-label="Letra muy grande" onclick="letraPoner(2)">A</button></span></div>
+          <button type="button" class="hm-tel hm-tema" onclick="hdrMenuCerrar(); document.getElementById('themeToggle').click()">Modo claro</button>
+          <button type="button" class="hm-tel hm-fold" onclick="hdrMenuCerrar(); idxFoldAll(true)">Plegar todos los libros</button>
+          <button type="button" class="hm-tel hm-fold" onclick="hdrMenuCerrar(); idxFoldAll(false)">Desplegar todos los libros</button>
+          <button type="button" onclick="hdrMenuCerrar(); acercaAbrir()">Acerca de</button>
+          <button type="button" onclick="hdrMenuCerrar(); acercaIr('acNovedadesT')">Novedades</button>
+          <button type="button" onclick="hdrMenuCerrar(); acercaIr('acCitaT')">Cómo citar</button>
+          <button type="button" onclick="hdrMenuCerrar(); acercaIr('acPrivT')">Privacidad</button>
+          <button type="button" class="hm-borrar" onclick="hdrMenuCerrar(); borrarGuardado()">Borrar todo lo guardado en este navegador</button>
         </div></span>
       <span class="hdr-extra"><span id="hdrFold" hidden></span><div id="stats" hidden></div></span>
     </div>
@@ -2918,6 +2941,7 @@ body.light{ --accent-blue-ink:#34608B; }
   </div>
   <span id="dibujoVoz" class="dibujo-voz" role="status" aria-live="polite"></span>
   <span id="buscaVoz" class="dibujo-voz" role="status" aria-live="polite"></span>
+  <span id="vistaVoz" class="dibujo-voz" role="status" aria-live="polite"></span>
   <div id="legend"></div>
   <div id="hint">950 títulos reales. Zoom para leer etiquetas.</div>
   <div id="zoomControls" style="position:absolute; bottom:var(--zoom-bottom,100px); right:24px; z-index:5; display:flex; flex-direction:var(--zoom-dir,column); gap:6px;">
@@ -2926,7 +2950,7 @@ body.light{ --accent-blue-ink:#34608B; }
     <button id="zoomFit" title="Centrar / ajustar a pantalla" style="width:32px; height:32px; border-radius:8px; background:rgba(201,162,39,0.15); border:1px solid var(--gold); color:var(--gold-bright); font-size:var(--t-5); cursor:pointer;">⤢</button>
   </div>
   <div id="nubeLoading"><div class="nube-spin"></div><span>Componiendo la nube…</span></div>
-  <div id="advPanel" class="sur-cristal" style="display:none;"></div>
+  <div id="advPanel" class="sur-cristal" role="region" aria-label="Filtros" tabindex="-1" style="display:none;"></div>
   <div id="compTray"></div>
   <div id="tip"></div>
   <div id="compOverlay" class="overlay" style="z-index:21;"><div id="compBody" class="overlay-card"></div></div>
@@ -2944,7 +2968,7 @@ body.light{ --accent-blue-ink:#34608B; }
   <div id="promotionsIndicator" onclick="downloadPromotions()" style="display:none; position:absolute; top:var(--header-h); left:50%; transform:translateX(-50%); z-index:6; background:rgba(110,155,107,0.18); border:1px solid var(--ok); border-radius:100px; padding:7px 16px; font-size:var(--t-5); color:var(--ok); cursor:pointer;"></div>
   <div id="indexLayer" tabindex="-1" style="display:none; position:absolute; top:var(--header-h); left:0; right:0; bottom:0; overflow-y:auto; padding:10px 5% 80px;"></div>
   <div id="conexLayer"></div>
-  <div id="catredLayer"><div class="ct-grid"><button type="button" class="ct-mapa-b" aria-expanded="false">Ver el mapa de los temas</button><div class="ct-mapa"><p class="ct-ayuda"></p><svg role="img" aria-label="Mapa de los temas: qué temas comparten títulos"></svg></div><div class="catred-side" aria-live="polite"></div><div class="ct-listas"></div></div></div>
+  <div id="catredLayer"><div class="ct-grid"><button type="button" class="ct-mapa-b" aria-expanded="false">Ver el mapa de los temas</button><div class="ct-mapa"><p class="ct-ayuda"></p><svg role="img" aria-label="Mapa de los temas: qué temas comparten títulos"></svg></div><div class="catred-side"></div><div class="ct-listas"></div></div></div>
   <div id="selLayer" tabindex="-1"></div>
   <div id="mapaLayer" tabindex="-1" aria-label="Mapa de la Biblia"></div>
   <div id="candLayer"></div>
@@ -3060,7 +3084,7 @@ function bvTocar(q){
 }
 </script>
 <div id="curacionLayer" style="display:none; position:absolute; top:var(--header-h); left:0; right:0; bottom:0; overflow-y:auto; padding:10px 5% 80px;"></div>
-  <div id="panel" class="sur-papel" tabindex="-1"><button class="close" onclick="fichaCerrar()" aria-label="Cerrar la ficha">✕</button><div id="panel-body"></div></div>
+  <div id="panel" class="sur-papel" role="dialog" aria-labelledby="fichaTit" tabindex="-1"><button class="close" onclick="fichaCerrar()" aria-label="Cerrar la ficha">✕</button><div id="panel-body"></div></div>
   <div id="fichaBorde" role="separator" aria-orientation="vertical" aria-controls="panel" tabindex="0" aria-label="Ancho de la ficha"
     title="Arrastrá para ensanchar o angostar la ficha · doble clic: el ancho normal"></div>
   <div id="reviewOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Modo repaso">
@@ -3137,6 +3161,7 @@ function movimientoReducido(){
   function apply(theme){
     document.body.classList.toggle('light', theme === 'light');
     btn.textContent = theme === 'light' ? '🌙' : '☀';
+    btn.setAttribute('aria-label', 'Cambiar a tema ' + (theme === 'light' ? 'oscuro' : 'claro'));   // ronda 59 (C5)
   }
   apply(saved === 'light' ? 'light' : 'dark');
   btn.addEventListener('click', () => {
@@ -3685,8 +3710,8 @@ function idxArmar(){
     header.className = "idx-book-header" + (filas.length ? "" : " vacio");
     // ronda 54 (A3): el nombre del libro es un encabezado; con títulos, adentro, un botón que pliega (el texto, el mismo de antes)
     header.innerHTML = filas.length
-      ? `<span class="idx-h" role="heading" aria-level="3"><button type="button" class="idx-pliega" aria-expanded="true">${book}<span class="idx-count">${filas.length} título${filas.length!==1?'s':''}</span></button></span>`
-      : `<span class="idx-h" role="heading" aria-level="3">${book}<span class="idx-count">sin título en el catálogo</span></span>${libroVacioLinea(book) ? `<span class="idx-vacio-linea"><span>${escHtml(libroVacioLinea(book))}</span></span>` : ""}`;   // ronda 43
+      ? `<span class="idx-h" role="heading" aria-level="2"><button type="button" class="idx-pliega" aria-expanded="true">${book}<span class="idx-count">${filas.length} título${filas.length!==1?'s':''}</span></button></span>`
+      : `<span class="idx-h" role="heading" aria-level="2">${book}<span class="idx-count">sin título en el catálogo</span></span>${libroVacioLinea(book) ? `<span class="idx-vacio-linea"><span>${escHtml(libroVacioLinea(book))}</span></span>` : ""}`;   // ronda 43
     indexLayer.appendChild(header);
     indexBookHeaders[book] = header;
     const sobre = filas.length ? sobreLibroTexto(book) : "";   // ronda 54: «Sobre el libro», plegado, debajo del encabezado
@@ -3717,7 +3742,7 @@ function idxFilaHtml(n){
   const k = n.tipoLectura || "", clase = LECTURA_LABELS[k] || LECTURA_LABELS[""], frase = glosa({ lexico: "en-el-texto", profecia: "anuncio", tipologia: "figura-marca" }[k], (LECTURA_FRASE[k] || LECTURA_FRASE[""]).replace(/<[^>]+>/g, ""));
   // ronda 54: la referencia y el tema, en una caja (el renglón del teléfono, «envuelve»); el título, un botón (A3), fuera del Tab
   // salvo el de la fila del cursor (idxTabFila)
-  return `<span class="idx-l1"><span class="idx-ref">${n.ref}<span class="idx-clase-tel"> · ${clase}</span></span><span class="idx-cats">${dotsHtml}</span></span><span class="idx-icon">${qualityIcon(n)}</span><span class="idx-clase" title="${escHtml(frase)}">${clase}</span><button type="button" class="idx-title" tabindex="-1" data-fila="${escHtml(n.id)}">${n.title}</button><button type="button" class="idx-sel${selTiene(n.id) ? " on" : ""}" tabindex="-1" aria-pressed="${selTiene(n.id)}" title="Guardar en Mi selección" aria-label="Guardar en Mi selección">${selTiene(n.id) ? "★" : "☆"}</button>`;
+  return `<span class="idx-l1"><span class="idx-ref">${n.ref}<span class="idx-clase-tel"> · ${clase}</span></span><span class="idx-cats">${dotsHtml}</span></span><span class="idx-icon">${qualityIcon(n)}</span><span class="idx-clase" title="${escHtml(frase)}">${clase}</span><button type="button" class="idx-title" tabindex="-1" data-fila="${escHtml(n.id)}">${n.title}</button><button type="button" class="idx-sel${selTiene(n.id) ? " on" : ""}" tabindex="-1" aria-pressed="${selTiene(n.id)}" title="Guardar en Mi selección" aria-label="Guardar «${escHtml(n.title)}» en Mi selección">${selTiene(n.id) ? "★" : "☆"}</button>`;
 }
 // ronda 19: en el índice, si lo buscado no está en el título, una marca dice dónde coincidió
 function buscaDonde(d, q){
@@ -4756,7 +4781,7 @@ function lexComoTxt(modo){
     dibujo: "Columnas: al centro, cada pareja en su tarjeta —la palabra hebrea, la griega y cuántos pares de títulos une—; tocá «pares de títulos» para verlos. A los costados, las palabras sin pareja.",
     lista: "Lista: cada renglón es una palabra —el círculo, hebrea; el rombo, griega—, con cuántos títulos la usan y su pareja en el otro idioma.",
     parejas: "Parejas: todas las parejas, por cuántos pares de títulos unen: la palabra hebrea y la griega con que la traduce la traducción griega del Antiguo Testamento. Tocá «pares de títulos» para verlos ahí mismo. «1 título»: esa palabra la usa un solo título.",
-    red: `Red: cada círculo es una palabra hebrea; cada rombo, una griega; más grandes cuantos más títulos las usan. Los puntos son los títulos, del color de su tema (la leyenda, abajo), unidos a sus palabras. A la izquierda, el hebreo sin pareja; al centro, las parejas (la palabra hebrea frente a la griega con que la traduce la traducción griega); a la derecha, el griego sin pareja. ${toca(true)} una palabra para ver su ficha y su estrella; con la rueda o con «+ −» se acerca.`,
+    red: `Red: cada círculo es una palabra hebrea; cada rombo, una griega; más grandes cuantos más títulos las usan. Los puntos son los títulos, del color de su tema (la leyenda, abajo), unidos a sus palabras. A la izquierda, el hebreo sin pareja; al centro, las parejas (la palabra hebrea frente a la griega con que la traduce la traducción griega); a la derecha, el griego sin pareja. ${toca(true)} una palabra para ver su ficha y su estrella; con la rueda o con «+ −» se acerca. Con teclado o lector de pantalla, usá Lista: son las mismas palabras.`,
   };
   return `<p>${M[modo] || ""}</p><p>${base}</p>`;
 }
@@ -4771,7 +4796,7 @@ function lexCuerpo(){
   // ronda 30: «Red», el dibujo de fuerzas en el lienzo; el panel queda en la barra
   document.getElementById("lexSide").classList.toggle("en-red", modo === "red");
   if (modo === "red"){
-    el.innerHTML = !zoomBehavior || (lexRed && lexRed.listo) ? "" : `<p class="lx-zd lx-red-armando" aria-live="polite">Armando la red…</p>`;   // ronda 31: la explicación, en «Cómo usar»
+    el.innerHTML = `<p class="dibujo-voz">La Red es un dibujo para el mouse o el dedo. Con teclado o lector de pantalla, usá Lista: son las mismas palabras.</p>` + (!zoomBehavior || (lexRed && lexRed.listo) ? "" : `<p class="lx-zd lx-red-armando" aria-live="polite">Armando la red…</p>`);   // ronda 31: la explicación, en «Cómo usar»
     if (lexRedVisible()) lexRedFiltrar(); else lexRedMostrar();
     return;
   }
@@ -4893,7 +4918,7 @@ function lexFichaHtml(code, par){
       return `<div class="lx-eq-f on">${lexChip(o)}<div class="lx-ptgs">${grupos(vis)}</div>${resto.length ? `<details class="lx-ptg-mas"><summary>ver ${resto.length === 1 ? "el otro par" : `los otros ${resto.length} pares`} de títulos</summary>${grupos(resto)}</details>` : ""}</div>`; }
     return `<div class="lx-eq-f${on ? " on" : ""}">${lexChip(o)}<details${on ? " open" : ""}><summary>ver ${k === 1 ? "el par" : `los ${k} pares`} de títulos</summary>${grupos(p.pares)}</details></div>`; }).join("");
   return `<div class="cat-tags"><span class="cat-tag" style="--cb:${H ? "var(--gold)" : "var(--accent-blue)"}; --ci:${H ? "var(--cat-01-ink)" : "var(--cat-05-ink)"}">${H ? "Hebreo" : "Griego"}</span></div>
-    <h2 class="lx-lema"><span${vocAttr(code)}>${escHtml(v.lema || lexLexema(code) || code)}</span></h2>
+    <h2 class="lx-lema" id="fichaTit"><span${vocAttr(code)}>${escHtml(v.lema || lexLexema(code) || code)}</span></h2>
     <div class="ref lx-sub">${v.pron ? `<i>${escHtml(v.pron)}</i>` : ""}${v.glosa ? `${v.pron ? " · " : ""}${escHtml(v.glosa)}` : ""}</div>
     ${tel ? "" : origTamHtml()}
     ${tel ? lexPuenteTel(code, par) : lexMini(code, par)}
@@ -4905,7 +4930,8 @@ function lexFichaHtml(code, par){
     ${tel ? `<div class="lx-letra-fin">${origTamHtml()}</div>` : ""}
     <p class="lx-pie"><span class="lx-cod"><button type="button" class="glosa-b" data-glosa="strong" aria-expanded="false" title="Qué quiere decir: el glosario">Strong</button> ${code}</span>${stepUrl ? ` · <a href="${stepUrl}" target="_blank" rel="noopener" title="Su diccionario y todas las veces que aparece en el ${H ? "hebreo" : "griego"}. Abre una pestaña nueva.">Esta palabra en STEP Bible ↗</a>` : ""}${blbCodigo(code) ? ` · ${blbEnlaceHtml(code)}` : ""}</p>${stepUrl || blbCodigo(code) ? stepNotaHtml(!!blbCodigo(code)) : ""}`;   // ronda 56 (c5); ronda 57: «Dónde más aparece»
 }
-function openPalabra(code, par){
+function openPalabra(code, par){ const f = fichaFocoAntes(); palabraDibujar(code, par); fichaFocoDespues(f); }   // ronda 59 (B1)
+function palabraDibujar(code, par){
   if (!strongToTitles[code]) return;
   cargarFuentesOriginal();
   // ronda 20 (F7): la palabra entra en la pila de «volver» si de acá se abre una ficha
@@ -6244,7 +6270,8 @@ addEventListener("resize", () => requestAnimationFrame(tirasMarcar));
 // ronda 55 (A3): qué títulos deja la búsqueda (o los filtros); Entre se vuelve a armar solo si cambió (al llegar, una vez)
 let entreFirma = null;
 function entreFiltroFirma(){ return isFiltered() ? rawNodes.map(n => isVisible(n) ? 1 : 0).join("") : ""; }
-function entreRender(){
+function entreRender(){ focoMismo(grafoEnf, entreDibujar, [".en-a-libros", ".en-nivel button.on"]); }   // ronda 59 (B3)
+function entreDibujar(){
   if (layoutMode !== "entre") return;
   if (restoFalta("entre", entreRender)) return;   // ronda 36b: los tipos de conexión y lo que dice la traducción griega
   entreFirma = entreFiltroFirma();
@@ -6368,7 +6395,7 @@ function entreListaTel(){
   grafoEnf.innerHTML = entreCabHtml(`<div class="ge-ctl en-ctl2">${entreContBoton()}</div>`) + `
     <div class="et-desde"><span class="ge-seg" role="group" aria-label="Desde qué Testamento"><button data-d="AT" class="${desde === "AT" ? "on" : ""}" aria-pressed="${desde === "AT"}">Desde el Antiguo</button><button data-d="NT" class="${desde === "NT" ? "on" : ""}" aria-pressed="${desde === "NT"}">Desde el Nuevo</button></span></div>
     ${libros.map(L => { const o = otro(L);
-      return `<details class="et-libro" data-book="${escHtml(L.libro)}"${L.ids.includes(grafoEnfSel) || entreFiltro ? " open" : ""}><summary><b>${escHtml(L.libro)}</b><span>${grafoPlural(L.ids.length, "título con vínculos", "títulos con vínculos")} → ${o.slice(0, 4).map(escHtml).join(", ")}${o.length > 4 ? "…" : ""}</span></summary>
+      return `<details class="et-libro" data-book="${escHtml(L.libro)}"${L.ids.includes(grafoEnfSel) || entreFiltro ? " open" : ""}><summary><b role="heading" aria-level="2">${escHtml(L.libro)}</b><span>${grafoPlural(L.ids.length, "título con vínculos", "títulos con vínculos")} → ${o.slice(0, 4).map(escHtml).join(", ")}${o.length > 4 ? "…" : ""}</span></summary>
         ${L.ids.map(i => { const n = nodeById[i];
           return `<div class="et-t"><button type="button" class="et-ti${i === grafoEnfSel ? " on" : ""}" data-id="${i}"><i style="background:${catColors[n.cat] || catColors["Sin categoría"]}"></i><span style="color:inherit;font-size:inherit">${escHtml(n.title)}</span><span>${escHtml(n.ref.replace(/^.*?(\d+:\d+.*)$/, "$1"))}</span></button>
             <ul class="et-ps">${pares(i).map(p => { const m = nodeById[p.id], tp = p.capa === "anotada" ? tipo(i, p.id) : "";
@@ -6462,7 +6489,7 @@ function grafoEnfRender(){
   const item = (n, ref) => `<button class="ge-t${isVisible(n) ? "" : " fuera"}" data-id="${n.id}" style="--c:${catColors[n.cat] || catColors["Sin categoría"]}">${escHtml(n.title)}<span class="ge-r">${escHtml(ref)}</span></button>`;
   const verso = n => n.ref.replace(/^.*?(\d+:\d+.*)$/, "$1");
   const lista = (ns, libros) => { let out = "", lib = null;
-    ns.forEach(n => { if (libros && n.book !== lib){ out += (lib === null ? "" : "</div>") + `<div class="ge-lib"><div class="ge-libro" data-book="${escHtml(n.book)}">${escHtml(n.book)}</div>`; lib = n.book; } out += item(n, libros ? verso(n) : n.ref); });
+    ns.forEach(n => { if (libros && n.book !== lib){ out += (lib === null ? "" : "</div>") + `<div class="ge-lib"><div class="ge-libro" role="heading" aria-level="2" data-book="${escHtml(n.book)}">${escHtml(n.book)}</div>`; lib = n.book; } out += item(n, libros ? verso(n) : n.ref); });
     return out + (libros && lib !== null ? "</div>" : ""); };   // ronda 58 (B6): cada libro, en su grupo (el nombre pegado no pasa de su libro)
   const AT = N.filter(n => n.testamento === "AT"), NT = N.filter(n => n.testamento === "NT");
   const corto = b => libroCorto(b);
@@ -6478,7 +6505,7 @@ function grafoEnfRender(){
       <span class="ge-ctl-et en-cifras">${entreCifrasHtml(N, ev, capaE)}</span></div><div class="ge-ctl en-ctl2">${entreContBoton()}</div>`) + `
     <div class="ge-cab">${nav}<p class="en-tira-nota" hidden></p><div class="at">Antiguo Testamento</div><div class="medio">${grafoEnfOrden === "canon" ? `<span class="ge-medio-nota">En orden bíblico, las líneas aparecen al tocar un título</span><span class="ge-medio-v">vínculos</span>` : "vínculos"}</div><div class="nt">Nuevo Testamento</div></div>
     <div class="ge-red${grafoEnfOrden === "canon" ? " canon" : ""}"><div class="ge-col at">${lista(AT, true)}</div><div class="ge-hilos"><svg aria-hidden="true"></svg></div>
-      <div class="ge-col nt${grafoEnfOrden === "par" ? " par" : ""}">${grafoEnfOrden === "par" ? NT.map(n => item(n, n.ref)).join("") : lista(NT, true)}</div>
+      <div class="ge-col nt${grafoEnfOrden === "par" ? " par" : ""}">${grafoEnfOrden === "par" ? `<h2 class="dibujo-voz">Nuevo Testamento</h2>` : ""}${grafoEnfOrden === "par" ? NT.map(n => item(n, n.ref)).join("") : lista(NT, true)}</div>
       <svg class="ge-toque" aria-hidden="true"></svg></div>
     <div class="ge-pie" aria-live="polite"></div>`;
   grafoEnf.style.display = "block";
@@ -6829,7 +6856,8 @@ function mapaMarcar(cat, parte){
   if (typeof renderVistaHead === "function") renderVistaHead();
   const h = mapaLayer.querySelector(`.mp-grupo[data-parte="${CSS.escape(parte)}"]`); if (h) h.scrollIntoView({ block: "start" });
 }
-function mapaRender(){
+function mapaRender(){ focoMismo(mapaLayer, mapaDibujar, [".mp-a-tabla", ".mp-maneras button.on", ".mp-volver"]); }   // ronda 59 (B3)
+function mapaDibujar(){
   const D = mapaDatos();
   if (mapaLibro && !(D[mapaLibro] && D[mapaLibro].titulos.length)) mapaLibro = null;
   const opt = b => { const n = D[b].titulos.length;
@@ -6869,7 +6897,8 @@ mapaLayer.addEventListener("click", e => {
   else if (x.dataset.id){ const n = nodeById[x.dataset.id]; if (n){ tiempoHighlight(n.id); openPanel(n); } }
   else if (x.dataset.cat){ mapaParte = null; mapaFiltrar(x.dataset.cat === mapaCat ? null : x.dataset.cat); }
   else if (x.classList.contains("mp-todas")){ mapaParte = null; mapaFiltrar(null); }
-  else if (x.classList.contains("mp-a-tabla")){ mapaParte = null; mapaCat = null; mapaManeraElegir("temas"); }   // ronda 53
+  else if (x.classList.contains("mp-a-tabla")){ const c = mapaCat, p = mapaParte; mapaParte = null; mapaCat = null; mapaManeraElegir("temas");   // ronda 53
+    const b = [...mapaLayer.querySelectorAll(".mp-celda")].find(y => y.dataset.tcat === c && y.dataset.tparte === p); if (b) b.focus({ preventScroll: true }); }   // ronda 59: a la celda de donde se vino
   else if (x.dataset.manera) mapaManeraElegir(x.dataset.manera);   // ronda 28a
   else if (x.dataset.tcat) mapaMarcar(x.dataset.tcat, x.dataset.tparte);
 });
@@ -7234,7 +7263,9 @@ recLayer.addEventListener("click", e => {
   // D-89: al saltar, arriba quedan los pasos y la tarjeta (con el nombre del recorrido), sin un renglón cortado por el borde
   else { const s = recLayer.querySelector(".rc-paso"), t = recLayer.querySelector(".rc-pasos");
     if (s && t && (s.getBoundingClientRect().top < recLayer.getBoundingClientRect().top || b.closest(".rc-nav-pie, .rc-cx, .rc-cierre") || (esTelefono() && b.classList.contains("rc-p")))) t.scrollIntoView({ block: "start" }); }   // ronda 39 (7): en el teléfono, un paso de la tira lleva a su tarjeta
-  const f = recLayer.querySelector(b.dataset.foco || (recClave ? "#rcTit" : ".rc-card")); if (f) f.focus({ preventScroll: !!recClave });
+  const f = recLayer.querySelector(b.dataset.foco || (recClave ? "#rcTit" : ".rc-card")) || recLayer.querySelector("#rcPasoT");   // ronda 59 (B3): en el último paso ya no hay «Siguiente»: a su título
+  if (f) f.focus({ preventScroll: !!recClave });
+  if (!abre && recClave){ const r = recDe(recClave), d = nodeById[r.pasos[recPaso]]; vistaVozDecir(`Paso ${recPaso + 1} de ${r.pasos.length}: ${fichaTitulo(d).t}, ${d.ref}`, 150); }   // ronda 59 (B4)
   saveViewState(); urlSync(abre && !!recClave);   // abrir un recorrido es una entrada del historial; pasar de paso, no
 });
 // ← y → pasan de paso (con la ficha cerrada y sin escribir en un campo)
@@ -7264,11 +7295,11 @@ function conexRows(){
 // Un lado del par. El rótulo dice el testamento solo cuando los dos lados
 // difieren: en los 13 pares AT → AT y los 2 NT → NT decir «Antiguo Testamento»
 // a los dos lados no informa nada, y ahí valen «Origen» y «Destino» (ronda 8: no todo es cumplimiento).
-function conexLado(n, rotulo){
+function conexLado(n, rotulo, segundo){   // ronda 59 (A1): el título, un enlace; en el Tab, uno por tarjeta (el otro, con ← →)
   const tit = fichaTitulo(n);
   return `<div class="cx-lado" onclick='openPanel(nodeById[${JSON.stringify(n.id)}])'>
     <div class="cx-et">${rotulo}</div>
-    <div class="cx-ti">${tit.t}</div>
+    ${fichaVinculo(n.id, tit.t, "cx-ti", segundo)}
     <div class="cx-rf">${tit.sub ? tit.sub + " · " : ""}${n.ref}</div>
     ${n.texto ? `<div class="cx-tx">“${n.texto}”</div>` : (versoFuera(n) || `<div class="cx-mas"><i>sin texto registrado</i></div>`)}
   </div>`;
@@ -7334,7 +7365,9 @@ function conexBuscaHtml(base){
     ${conexLibro || conexBusca.trim() ? `<button type="button" class="hbtn ghost" onclick="conexLibro = ''; conexBusca = ''; renderConex()">quitar</button>` : ""}</div>`;
 }
 let conexLibroOpc = "", conexOpcAbierta = false;   // ronda 32: el libro (en «Opciones») y si «Opciones» quedó abierta
-function renderConex(){
+let conexVozUlt = null;   // ronda 59 (B4): la última cuenta dicha; al entrar a la vista no se dice
+function renderConex(){ focoMismo(conexLayer, conexDibujar, [".cx-tipos-vista button.on"]); }
+function conexDibujar(){
   if (restoFalta("conexiones", renderConex)) return;   // ronda 36b: las notas y los tipos de cada conexión
   // ronda 20 (F6): en «Por libros», las bandas; en «Lista», la lista (filtrada al par de libros elegido, si hay)
   if (layoutMode === "conexiones") conexLayer.style.display = "block";
@@ -7372,9 +7405,12 @@ function renderConex(){
   ${isFiltered() ? `<div class="cx-filtro-cuenta"><b>${visRows.length} de ${rows.length}</b> coinciden con el filtro${visRows.length < rows.length ? ` · <button type="button" class="cx-mostrar" onclick="conexMostrarTodas = !conexMostrarTodas; renderConex()">${conexMostrarTodas ? "ocultar las demás" : `mostrar las demás (${rows.length - visRows.length})`}</button>` : ""}</div>` : ""}
 `;
   if (isFiltered() && !visRows.length && rows.length && !conexMostrarTodas) html += `<div class="cur-empty">Ninguna conexión coincide con el filtro.</div>`;
+  let libroAntes = null, dibujadas = 0;
   rows.forEach(r => {
     const off = !isVisible(r.src) && !isVisible(r.dst);
     if (off && isFiltered() && !conexMostrarTodas) return;
+    dibujadas++;
+    if (r.src.book !== libroAntes){ libroAntes = r.src.book; html += `<h2 class="dibujo-voz">${escHtml(libroAntes)}</h2>`; }   // ronda 59 (C3)
     const cruza = r.src.testamento !== r.dst.testamento;
     const rotA = cruza ? (r.src.testamento === "AT" ? "Antiguo Testamento" : "Nuevo Testamento") : "Origen";
     const rotB = cruza ? (r.dst.testamento === "AT" ? "Antiguo Testamento" : "Nuevo Testamento") : "Destino";
@@ -7383,7 +7419,7 @@ function renderConex(){
     html += `<div class="cx-item${conexPar ? " abierta" : ""}"><button type="button" class="cx-comp${off ? " dim" : ""}" aria-expanded="${!!conexPar}"><span class="cx-c1">${escHtml(fichaTitulo(r.src).t)} <span class="cx-cr">(${escHtml(refCorta(r.src.ref))})</span></span><span class="cx-c2">→ ${escHtml(tipoC)} → ${escHtml(fichaTitulo(r.dst).t)} <span class="cx-cr">(${escHtml(refCorta(r.dst.ref))})</span></span></button><div class="cx-par${off ? " dim" : ""}">
       ${conexLado(r.src, rotA)}
       <div class="cx-puente"${info ? ` title="${escHtml(TIPOS_CONEXION[info.tipo] || "")}"` : ""}><span class="fl">→</span>${conexChip(info)}</div>
-      ${conexLado(r.dst, rotB)}
+      ${conexLado(r.dst, rotB, true)}
       ${info && (info.nota || conexFuente(info)) ? `<div class="cx-nota-par">${info.nota ? escHtml(info.nota) : ""}${conexFuenteHtml(info)}</div>` : ""}
     </div></div>`;
   });
@@ -7391,12 +7427,31 @@ function renderConex(){
   else if (rows.some(r => (r.src.texto && r.src.version === "RVR1960") || (r.dst.texto && r.dst.version === "RVR1960")))
     html += `<div class="rvr-pie-osc" style="margin:22px auto 0;">${AVISO_RVR}</div>`;
   conexLayer.innerHTML = html;
+  const voz = dibujadas ? `${dibujadas} ${dibujadas === 1 ? "conexión" : "conexiones"}` : "Ninguna conexión";
+  if (layoutMode === "conexiones" && conexVozUlt !== null && voz !== conexVozUlt) vistaVozDecir(voz, 700);
+  conexVozUlt = voz;
 }
 // ronda 39 (8): la referencia corta («Gn 2:7», «1 Co 15:45»), con la primera abreviatura de cada libro en ABREV_LIBRO
 function refCorta(ref){
   if (!refCorta.m){ refCorta.m = {}; Object.entries(ABREV_LIBRO).forEach(([k, v]) => { if (!(v in refCorta.m)) refCorta.m[v] = k.replace(/^(\d)(.)/, "$1 $2").replace(/(^|\s)(\p{L})/u, (_, a, c) => a + c.toUpperCase()); }); }
   const m = /^(.+?)\s+(\d.*)$/.exec(ref || ""); return m && refCorta.m[m[1]] ? `${refCorta.m[m[1]]} ${m[2]}` : (ref || "");
 }
+// ronda 59 (A1): el teclado en la lista: ↑ ↓ pasan de tarjeta y ← →, de un título al otro; el que recibe el foco es el del Tab de su tarjeta
+conexLayer.addEventListener("focusin", e => {
+  const t = e.target.closest(".cx-par a.cx-ti"); if (!t) return;
+  t.closest(".cx-par").querySelectorAll("a.cx-ti").forEach(x => { x.tabIndex = x === t ? 0 : -1; });
+});
+conexLayer.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const t = e.target.closest("a.cx-ti, .cx-comp"); if (!t) return;
+  const it = t.closest(".cx-item"), lados = [...it.querySelectorAll("a.cx-ti")], i = lados.indexOf(t); let x = null;
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){ if (i < 0) return; x = lados[e.key === "ArrowLeft" ? 0 : 1]; }
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+    let o = it; do { o = e.key === "ArrowDown" ? o.nextElementSibling : o.previousElementSibling; } while (o && !o.classList.contains("cx-item"));
+    if (o) x = [o.querySelectorAll("a.cx-ti")[Math.max(i, 0)], o.querySelector(".cx-comp")].find(y => y && y.getClientRects().length);
+  } else return;
+  e.preventDefault(); if (x && x !== t) x.focus();
+});
 conexLayer.addEventListener("click", e => {   // ronda 39 (8): en el teléfono, el par abre su tarjeta
   const c = e.target.closest && e.target.closest(".cx-comp"); if (!c) return;
   const it = c.parentElement, on = !it.classList.contains("abierta"); it.classList.toggle("abierta", on); c.setAttribute("aria-expanded", on);
@@ -7451,8 +7506,14 @@ function catredListas(vis, count, pair){
 }
 function catredElegir(s, desdeMapa){
   const igual = catredSel && s && catredSel.type === s.type && (s.type === "cat" ? catredSel.cat === s.cat : (catredSel.a === s.a && catredSel.b === s.b) || (catredSel.a === s.b && catredSel.b === s.a));
+  const previo = catredSel, conFoco = catredLayer.contains(document.activeElement);
   catredSel = igual ? null : s; renderCatred();
-  if (!catredSel) return;
+  if (!catredSel){   // ronda 59 (B3): al cerrar la lista, el foco a su tema o a su cruce
+    if (conFoco && previo && (!catredLayer.contains(document.activeElement) || document.activeElement === catredLayer)){
+      const b = [...catredLayer.querySelectorAll(previo.type === "cat" ? ".catred-fila" : ".ct-cruces .ct-cruce")].find(x => previo.type === "cat" ? x.dataset.cat === previo.cat : x.dataset.a + x.dataset.b === previo.a + previo.b);
+      if (b) b.focus({ preventScroll: true }); }
+    return; }
+  if (!desdeMapa){ const t = catredLayer.querySelector(".catred-side-title"); if (t) t.focus({ preventScroll: true }); }   // ronda 59 (B3): al título de la lista abierta
   const side = catredLayer.querySelector(".catred-side"), q = side.getBoundingClientRect();
   if (desdeMapa){ if (q.top > innerHeight - 150) catredLayer.scrollBy({ top: q.top - (innerHeight - 230), behavior: movSuave() }); }   // asoma el encabezado de la lista
   else if (q.top < 0 || q.top > innerHeight * 0.62) side.scrollIntoView({ block: "start", behavior: movSuave() });
@@ -7462,7 +7523,8 @@ const CAT_AYUDA = {
   "Humildad y servicio (Kénosis)": "Kénosis: el «despojarse» de Cristo, que tomó forma de siervo (Filipenses 2:7).",
   "Nombres compuestos de YHWH": "Nombres de Dios formados con YHWH, el nombre que la RVR1960 traduce «Jehová». Están porque el Nuevo Testamento aplica a Jesús lo que el Antiguo dice del Señor.",
 };
-function renderCatred(){
+function renderCatred(){ focoMismo(catredLayer, catredDibujar); catredTabFila(); }   // ronda 59 (B3)
+function catredDibujar(){
   if (dibujoPedir(renderCatred)) return;
   // ronda 28a (D-70): arriba el mapa de los temas; debajo, la lista de lo elegido (sus títulos por libro, con la fila de Por
   // libro); al final, todos los temas y todos los cruces. La capa entera se desplaza.
@@ -7551,9 +7613,9 @@ function renderCatred(){
   const listBlock = (items, title, sub) => {
     const orden = items.slice().sort((a, b) => a.canonIdx - b.canonIdx), byBook = {};
     orden.forEach(n => (byBook[n.book] = byBook[n.book] || []).push(n));
-    return `<div class="catred-side-head"><div class="catred-side-title">${title}</div><div class="catred-side-sub">${sub}</div>
+    return `<div class="catred-side-head"><div class="catred-side-title" role="heading" aria-level="2" tabindex="-1">${title}</div><div class="catred-side-sub">${sub}</div>
       <div class="catred-side-actions">${accionesConjunto(orden.map(n => n.id), String(title).replace(/<[^>]+>/g, ""), false)}<button class="hbtn ghost sel-guardar" data-ids="${items.map(n => n.id).join(".")}" onclick="guardarIds(this.dataset.ids.split('.'))">Guardar estos ${items.length}</button><button class="hbtn ghost" onclick="catredOnlyThis()">solo este tema en los filtros</button><button class="hbtn ghost" onclick="catredElegir(null)">cerrar</button></div></div>
-      ${Object.entries(byBook).map(([b, ns]) => `<div class="catred-book">${escHtml(b)} <span>${ns.length}</span></div>${ns.map(n => `<div class="idx-row" data-id="${escHtml(n.id)}">${idxFilaHtml(n)}</div>`).join("")}`).join("")}`;
+      ${Object.entries(byBook).map(([b, ns]) => `<div class="catred-book" role="heading" aria-level="3">${escHtml(b)} <span>${ns.length}</span></div>${ns.map(n => `<div class="idx-row" data-id="${escHtml(n.id)}">${idxFilaHtml(n)}</div>`).join("")}`).join("")}`;
   };
   if (!catredSel){ side.innerHTML = ""; side.hidden = true; }
   else if (catredSel.type === "cat"){
@@ -7567,6 +7629,19 @@ function renderCatred(){
   }
   catredLayer.querySelector(".ct-listas").innerHTML = catredListas(vis, count, pair);
 }
+// ronda 59: los títulos de la lista de un tema, como en Por libro: una parada del Tab (el título y su estrella) y ↑ ↓ para pasar a los otros
+function catredTabFila(id){
+  const L = [...catredLayer.querySelectorAll(".catred-side .idx-title")]; if (!L.length) return;
+  const en = document.activeElement, t = (id && L.find(x => x.dataset.fila === id)) || L.find(x => x.parentElement.contains(en)) || L[0];
+  L.forEach(x => { x.tabIndex = x === t ? 0 : -1; const s = x.parentElement.querySelector(".idx-sel"); if (s) s.tabIndex = x.tabIndex; });
+}
+catredLayer.addEventListener("focusin", e => { const t = e.target.closest(".catred-side .idx-title"); if (t && t.tabIndex !== 0) catredTabFila(t.dataset.fila); });
+catredLayer.addEventListener("keydown", e => {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const b = e.target.closest(".catred-side .idx-title, .catred-side .idx-sel"), t = b && b.parentElement.querySelector(".idx-title"); if (!t) return;
+  const L = [...catredLayer.querySelectorAll(".catred-side .idx-title")], x = L[L.indexOf(t) + (e.key === "ArrowDown" ? 1 : -1)];
+  e.preventDefault(); if (x) x.focus();
+});
 // ronda 28a: los toques de la capa (las filas de títulos, los temas y los cruces de las listas)
 catredLayer.addEventListener("click", e => {
   const f = e.target.closest(".idx-row[data-id]");
@@ -8316,7 +8391,7 @@ function vistaInfo(modo){
                          c: `El mapa une dos temas cuando comparten títulos (la línea, más gruesa cuantos más comparten). ${toca(true)} un tema para ver sus títulos por libro, o una línea para ver los que comparten los dos. Debajo, todos los temas y todos los cruces.` }),
     conexiones: () => { const nPares = rawNodes.reduce((s, n) => s + (n.conectaCon || []).filter(t => nodeById[t]).length, 0);
                         return { t: "Conexiones anotadas", f: "Dos pasajes conectados, con la nota que los une.",
-                         c: `Las ${nPares} conexiones anotadas, cada una con su tipo y su nota, con los dos versículos enfrentados: de origen a destino. Casi todas van del Antiguo al Nuevo; las pestañas separan las que quedan dentro de un mismo Testamento. ${toca(true)} cualquiera de los dos lados para abrir su ficha.` }; },
+                         c: `Las ${nPares} conexiones anotadas, cada una con su tipo y su nota, con los dos versículos enfrentados: de origen a destino. Casi todas van del Antiguo al Nuevo; las pestañas separan las que quedan dentro de un mismo Testamento. ${toca(true)} cualquiera de los dos lados para abrir su ficha.${esTelefono() ? "" : " Con el teclado, ↑ y ↓ pasan de una conexión a otra, ← y → van de un título al otro y Enter abre su ficha."}` }; },
     cadenas:    () => { const nCad = rawNodes.filter(n => cadOut[n.id] && !cadIn[n.id]).length, enCad = new Set();
                         rawNodes.forEach(n => (n.conectaCon || []).forEach(t => { if (nodeById[t]) { enCad.add(n.id); enCad.add(t); } }));
                         return { t: "Cadenas de conexiones", f: "Un título que lleva a otro.",
@@ -8347,7 +8422,8 @@ function vistaInfo(modo){
 let vistaComoAbierto = false;   // ronda 27: «Cómo usar esta vista», cerrado al empezar
 function vistaComoToggle(){ vistaComoAbierto = !vistaComoAbierto; renderVistaHead(); syncHeader(); }
 function vistaHeadToggle(){ vistaComoToggle(); }
-function renderVistaHead(){
+function renderVistaHead(){ focoMismo(document.getElementById("vistaHead"), vistaHeadDibujar); }   // ronda 59 (B3)
+function vistaHeadDibujar(){
   const el = document.getElementById("vistaHead");
   if (!el) return;
   const info = vistaInfo(layoutMode);
@@ -8522,8 +8598,10 @@ function acercaNovedades(){
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault(); acercaCerrar(); openPanel(nodeById[a.dataset.id]); }));
 }
+let acercaVuelta = null;   // ronda 59 (B2): lo que tenía el foco al abrirla
 function acercaAbrir(){
   const a = document.getElementById("acercaDe");
+  if (!a.classList.contains("on")){ const v = document.activeElement; acercaVuelta = v && v !== document.body && !v.closest("#bienvenida") ? v : null; }
   document.getElementById("acFalta").textContent = acercaFalta();
   document.getElementById("acNumeros").innerHTML = acercaNumeros();   // ronda 46
   document.getElementById("acCita").textContent = acercaCita();
@@ -8539,7 +8617,13 @@ function acercaAbrir(){
 document.getElementById("acercaDe").addEventListener("scroll", (e) => {
   e.currentTarget.classList.toggle("ac-scroll", e.currentTarget.scrollTop > 4);
 }, { passive: true });
-function acercaCerrar(){ document.getElementById("acercaDe").classList.remove("on"); }
+function acercaCerrar(){
+  const a = document.getElementById("acercaDe"), estaba = a.classList.contains("on") && (a.contains(document.activeElement) || document.activeElement === document.body);
+  a.classList.remove("on"); const v = acercaVuelta; acercaVuelta = null;
+  if (!estaba) return;
+  if (v && v.isConnected && v.getClientRects().length && !v.closest("[inert]")) v.focus({ preventScroll: true }); else vistaFoco();
+}
+function vistaFoco(){ const c = vistaCapa(); if (!c) return; if (!c.hasAttribute("tabindex")) c.tabIndex = -1; c.focus({ preventScroll: true }); }
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && document.getElementById("acercaDe").classList.contains("on")) acercaCerrar();
 });
@@ -8575,7 +8659,7 @@ function bienvenidaRecorridos(){
 // «Más sobre este catálogo…»: abre el «Acerca de» y cierra la bienvenida
 function bienvenidaAcerca(){ bienvenidaCerrar(); acercaAbrir(); }
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && document.getElementById("bienvenida").classList.contains("on")) bienvenidaCerrar();
+  if (e.key === "Escape" && document.getElementById("bienvenida").classList.contains("on")){ bienvenidaCerrar(); vistaFoco(); }   // ronda 59 (B2)
 });
 document.getElementById("bienvenida").addEventListener("click", (e) => {
   if (e.target.id === "bienvenida") bienvenidaCerrar();
@@ -8670,6 +8754,8 @@ function setMode(mode){
   if (mode !== layoutMode && document.getElementById("advPanel").style.display === "block") advToggle(false);   // ronda 22
   layoutMode = mode;
   vistaCambio(mode);   // ronda 55
+  conexVozUlt = null; vistaPrincipal(mode);   // ronda 59 (B4, C2)
+  if (!document.getElementById("panel").classList.contains("open")) document.title = tituloVista();   // ronda 59 (C6)
   requestAnimationFrame(zoomSobreBandeja);   // ronda 56 (T2-02): el zoom se ve o no según la vista
   document.getElementById("restoCargando").classList.remove("on");   // ronda 36b
   { const h = MODE_HINTS[mode]; document.getElementById("hint").innerHTML = (typeof h === "function" ? h() : h) || ""; }   // ronda 28a
@@ -9154,6 +9240,69 @@ function isFiltered(){
     currentFilterState.onlyTip || currentFilterState.onlyRev || advIsActive();
 }
 
+// ════ ronda 59 · teclado y lector de pantalla ════
+// B4: un aviso para el lector de pantalla (la cuenta de Conexiones, el paso de un recorrido, el título al que se pasa en la ficha)
+let vistaVozT = null;
+function vistaVozDecir(msg, espera){
+  clearTimeout(vistaVozT);
+  vistaVozT = setTimeout(() => { const el = document.getElementById("vistaVoz"); if (!el) return;
+    el.textContent = ""; vistaVozT = setTimeout(() => { el.textContent = msg; }, 60); }, espera || 0);
+}
+// B3: una vista que se vuelve a dibujar con el foco adentro lo devuelve al mismo control (su id o sus data-* y su onclick; si no tiene,
+// su clase), o al primero de respaldo que haya. Quien no tenía el foco en la vista no nota nada
+function focoMismo(cont, dibujar, respaldo){
+  const a = document.activeElement;
+  if (!cont || !a || a === cont || !cont.contains(a)) return dibujar();
+  const clave = x => x.id ? "#" + x.id : x.tagName + "|" + ([...x.attributes].filter(t => t.name === "onclick" || t.name.startsWith("data-")).map(t => t.name + "=" + t.value).join("|") || "." + (x.classList[0] || ""));
+  const k = clave(a), iguales = () => [...cont.querySelectorAll(a.tagName)].filter(x => clave(x) === k), i = iguales().indexOf(a);
+  const cursor = a.matches("input:not([type=checkbox]), textarea") ? [a.selectionStart, a.selectionEnd] : null, r = dibujar();
+  if (cont.contains(document.activeElement) && document.activeElement !== cont) return r;
+  const seVe = x => x && !x.disabled && x.getClientRects().length > 0;
+  const x = [iguales()[i]].concat((respaldo || []).map(s => cont.querySelector(s))).find(seVe);
+  if (x){ x.focus({ preventScroll: true }); if (cursor && x.setSelectionRange) try { x.setSelectionRange(cursor[0], cursor[1]); } catch (e) {} }
+  return r;
+}
+// B2: lo que recibe el Tab dentro de una ventana
+function focoLista(cont){
+  return [...cont.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
+    .filter(x => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length && getComputedStyle(x).visibility !== "hidden" && !x.closest("[inert], [hidden]"));
+}
+document.addEventListener("keydown", e => {   // en la Bienvenida y en «Acerca de», el Tab da la vuelta, como en Repaso
+  if (e.key !== "Tab") return;
+  const v = document.querySelector("#acercaDe.on, #bienvenida.on"); if (!v) return;
+  const L = focoLista(v), i = L.indexOf(document.activeElement); if (!L.length) return;
+  if (e.shiftKey ? i <= 0 : (i === L.length - 1 || !v.contains(document.activeElement))){ e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); }
+}, true);
+// C2: la zona principal es la vista que se ve
+const VISTA_CAPA = { indice: "indexLayer", categorias: "catredLayer", seleccion: "selLayer", entre: "grafoEnf", conexiones: "conexLayer", recorridos: "recLayer", tiempo: "mapaLayer",
+  lexica: "lexSide", grafo: "redLista", curacion: "curacionLayer", candidatos: "candLayer", cadenas: "cadenasLayer", stats: "dashLayer" };
+function vistaCapa(m){ return document.getElementById(VISTA_CAPA[m || layoutMode] || ""); }
+function vistaPrincipal(m){
+  document.querySelectorAll('[role="main"]').forEach(x => { if (x.dataset.rol) x.setAttribute("role", x.dataset.rol); else x.removeAttribute("role"); });
+  const c = vistaCapa(m); if (!c) return;
+  if (c.getAttribute("role")) c.dataset.rol = c.getAttribute("role");
+  c.setAttribute("role", "main");
+}
+function contenidoIr(){   // en Por libro, al título del Tab; en las demás, al comienzo de la vista
+  const t = layoutMode === "indice" && idxTabId && indexRowByNodeId[idxTabId] && indexRowByNodeId[idxTabId].querySelector(".idx-title");
+  if (t && t.getClientRects().length){ t.focus(); return; }
+  const c = vistaCapa(); if (!c) return;
+  if (!c.hasAttribute("tabindex")) c.tabIndex = -1;
+  c.focus({ preventScroll: true });
+}
+// C6: el nombre de la pestaña, con el de la vista (Por libro, la portada, el del sitio)
+function tituloVista(){ const i = layoutMode === "indice" ? null : vistaInfo(layoutMode); return i ? `${i.t} · Jesús en la Biblia` : TITULO_SITIO; }
+// C5: los menús de la ficha, con las flechas; y al salir con Tab, se cierran
+document.addEventListener("keydown", e => {
+  const m = e.target.closest && e.target.closest('#panel [role="menu"]'); if (!m || !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+  const L = [...m.querySelectorAll('[role^="menuitem"]')].filter(x => x.getClientRects().length), i = L.indexOf(document.activeElement); if (!L.length) return;
+  e.preventDefault(); e.stopPropagation();
+  L[e.key === "Home" ? 0 : e.key === "End" ? L.length - 1 : (i + (e.key === "ArrowDown" ? 1 : -1) + L.length) % L.length].focus();
+}, true);
+document.addEventListener("focusout", e => { const a = e.relatedTarget; if (!a || !e.target.closest) return;
+  if (e.target.closest(".hdr-menu-w") && !a.closest(".hdr-menu-w") && !document.getElementById("hdrMenu").hidden) hdrMenuCerrar();
+  if (e.target.closest("#panel .ficha-menu") && !a.closest(".ficha-menu")) fichaMenuCerrar();
+  if (e.target.closest("#panel .fv-trad") && !a.closest(".fv-trad")) fichaTradCerrar(); });
 // ronda 53 (M1): el buscador avisa cuántos títulos hay, o que ninguno, al lector de pantalla (un rato después de dejar de escribir)
 let buscaVozT = null, buscaVozUlt = "";
 function buscaVozAvisar(q, n){
@@ -9421,9 +9570,7 @@ function renderRefsCruzadas(d, soloLista){   // ronda 27: soloLista, la lista pa
     if (targets.length === 1) {
       const target = targets[0];
       return `<div style="margin-bottom:5px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span style="cursor:pointer;" onclick='openPanel(nodeById[${JSON.stringify(target.id)}])'>
-          <span style="color:var(--gold-bright);">●</span> ${escHtml(refStr)} <span style="color:var(--ink-3); font-size:var(--t-5);">— ${escHtml(target.title)}</span>
-        </span>
+        ${fichaVinculo(target.id, `<span style="color:var(--gold-bright);" aria-hidden="true">●</span> ${escHtml(refStr)} <span style="color:var(--ink-3); font-size:var(--t-5);">— ${escHtml(target.title)}</span>`, "ref-ir")}
         ${promoteBtn(target.id)}
       </div>`;
     }
@@ -9434,7 +9581,7 @@ function renderRefsCruzadas(d, soloLista){   // ronda 27: soloLista, la lista pa
       return `<div style="margin-bottom:7px;">
         <div><span style="color:var(--gold-bright);">◐</span> ${escHtml(refStr)} <span style="color:var(--ink-3); font-size:var(--t-5);">— coincide con ${targets.length} títulos</span></div>
         ${targets.map(t => `<div style="margin:3px 0 0 18px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <span style="cursor:pointer; font-size:var(--t-5);" onclick='openPanel(nodeById[${JSON.stringify(t.id)}])'>○ ${escHtml(t.title)} <span style="color:var(--ink-3); font-size:var(--t-5);">(${escHtml(t.ref)})</span></span>
+          ${fichaVinculo(t.id, `<span aria-hidden="true">○</span> ${escHtml(t.title)} <span style="color:var(--ink-3);">(${escHtml(t.ref)})</span>`, "ref-ir")}
           ${promoteBtn(t.id)}
         </div>`).join("")}
       </div>`;
@@ -9519,7 +9666,7 @@ function selTitulo(on){ return on ? "Está en Mi selección (tocá para sacarlo)
 function selRefrescar(){
   Object.entries(indexRowByNodeId).forEach(([id, row]) => { const b = row.querySelector(".idx-sel"); if (!b) return;
     const on = selTiene(id); b.classList.toggle("on", on); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on);
-    b.title = on ? "Está en Mi selección (tocá para sacarlo)" : "Guardar en Mi selección"; b.setAttribute("aria-label", b.title); });
+    b.title = on ? "Está en Mi selección (tocá para sacarlo)" : "Guardar en Mi selección"; });   // ronda 59 (C4): el nombre, el de siempre con su título; «apretado» dice si está
   document.querySelectorAll(".sel-btn[data-id]").forEach(b => { const on = selTiene(b.dataset.id);
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.textContent = selEtiqueta(on); b.title = selTitulo(on); });
   const o = document.querySelector('#modeSelect option[value="seleccion"]'), n = selVivos().length;
@@ -9776,7 +9923,7 @@ function fichaTitulo(d){
   return { t: m[1].trim(), sub: dentro };
 }
 function evLink(t){
-  return `<span class="ev-link" onclick='openPanel(nodeById[${JSON.stringify(t.id)}])'>${escHtml(t.title)}</span>`;
+  return fichaVinculo(t.id, escHtml(t.title), "ev-link");   // ronda 59 (A1)
 }
 
 // ConectaCon se carga unidireccional (origen → cumplimiento); la vuelta sale de
@@ -9821,7 +9968,7 @@ function fichaDios(d){
   const ids = new Set((d.conectaCon || []).filter(t => nodeById[t] && yc(d.id, t)));
   rawNodes.forEach(n => { if ((n.conectaCon || []).includes(d.id) && yc(n.id, d.id)) ids.add(n.id); });
   const ns = [...ids].map(i => nodeById[i]).sort((a, b) => a.canonIdx - b.canonIdx);
-  const b = n => `<button type="button" class="ficha-link" onclick='openPanel(nodeById[${JSON.stringify(n.id)}])' title="${escHtml(n.title)}">${escHtml(n.ref)}</button>`;
+  const b = n => fichaVinculo(n.id, escHtml(n.ref)).replace("<a ", `<a title="${escHtml(n.title)}" `);   // ronda 59: corre como el texto
   const lista = ns.length < 2 ? ns.map(b).join("") : ns.slice(0, -1).map(b).join(", ") + " y " + b(ns[ns.length - 1]);
   const base = d.testamento === "AT" ? "Título que la Escritura da a Dios; el Nuevo Testamento aplica a Jesús lo que el Antiguo dice del Señor." : FRASE_YHWH_EN_NT;
   return `<p class="evid-dios">${base}${ns.length && d.testamento === "AT" ? ` El Nuevo Testamento lo dice de Jesús en ${lista}.` : ""}</p>`;
@@ -9928,8 +10075,9 @@ function fichaConexVer(b){
 // ronda 6: «#N» en una nota pasa al nombre del título; en la ficha, enlazado. Un
 // número que ya no existe (una baja) queda como está: es historia de la curación.
 // ronda 58 (C14): el enlace a otra ficha dentro de un texto, un <a> que se parte en renglones como el texto
-function fichaVinculo(id, html){ return `<a class="ficha-link" href="#id=${encodeURIComponent(id)}" onclick='return fichaVinculoIr(event, ${JSON.stringify(String(id))})'>${html}</a>`; }
-function fichaVinculoIr(e, id){ if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return true; e.preventDefault(); openPanel(nodeById[id]); return false; }
+// ronda 59: también los títulos conectados (cl, su clase; fuera, sin el Tab: se llega con las flechas)
+function fichaVinculo(id, html, cl, fuera){ return `<a class="${cl || "ficha-link"}" href="#id=${encodeURIComponent(id)}"${fuera ? ' tabindex="-1"' : ""} onclick='return fichaVinculoIr(event, ${JSON.stringify(String(id))})'>${html}</a>`; }
+function fichaVinculoIr(e, id){ e.stopPropagation(); if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return true; e.preventDefault(); openPanel(nodeById[id]); return false; }
 function notaEnlaces(txt, d, enlazar){
   return txt.replace(/#(\d+)\b/g, (m, n) => {
     const t = nodeById[n];
@@ -10569,7 +10717,17 @@ function origenTexto(o){
   if (s.length === 1) return `Título según ${s[0]}`;
   return `Título con palabras de ${s.slice(0, -1).join(", ")} y ${s[s.length - 1]}`;
 }
-function openPanel(d){
+// ronda 59 (B1): si el foco estaba en la ficha y se dibuja otra, queda en «Anterior» o «Siguiente» (y se dice a qué título se pasó) o
+// entra a la ficha nueva, que dice su nombre; antes se perdía
+function fichaFocoAntes(){ const p = document.getElementById("panel"), a = document.activeElement;
+  if (!p.classList.contains("open") || !a || a === p || !p.contains(a)) return null;
+  const L = [...p.querySelectorAll(".ficha-nav .fn-paso")]; return { paso: L.indexOf(a) }; }
+function fichaFocoDespues(f, d){ if (!f) return; const p = document.getElementById("panel"); if (document.activeElement !== p && p.contains(document.activeElement)) return;
+  const b = f.paso >= 0 ? p.querySelectorAll(".ficha-nav .fn-paso")[f.paso] : null;
+  (b && !b.disabled ? b : p).focus({ preventScroll: true });
+  if (b && !b.disabled && d) vistaVozDecir(`${fichaTitulo(d).t}, ${d.ref}`, 150); }
+function openPanel(d){ const f = fichaFocoAntes(); fichaDibujar(d); fichaFocoDespues(f, d); }
+function fichaDibujar(d){
   palabraAbierta = null;   // ronda 29
   const volviendo = fichaVolviendo;   // ronda 55 (B4): la ficha nueva empieza arriba; la que vuelve (o se vuelve a armar), donde estaba
   if (fichaVolviendo) fichaVolviendo = false;
@@ -10589,7 +10747,7 @@ function openPanel(d){
   if (!restoListo){ fichaEsperando(d, body, tit, dots); return; }   // ronda 36b
   body.innerHTML = `
     ${fichaNav(d)}
-    <h2>${(glosaUsadas = new Set(), glosaMarcar(escHtml(tit.t), d, "title"))}</h2>
+    <h2 id="fichaTit">${(glosaUsadas = new Set(), glosaMarcar(escHtml(tit.t), d, "title"))}</h2>
     ${tit.sub ? `<div class="ficha-sub">${escHtml(tit.sub)}</div>` : ""}
     ${d.avisoTB && d.textoBase ? `<div class="ficha-aviso-tb">${escHtml(d.avisoTB)}</div>` : ""}
     ${origenTexto(d.origen) && !(d.avisoTB && d.textoBase) ? `<div class="ficha-origen">${escHtml(origenTexto(d.origen))}</div>` : ""}
@@ -10626,7 +10784,7 @@ function openPanel(d){
 function fichaEsperando(d, body, tit, dots){
   body.innerHTML = `
     ${fichaNav(d)}
-    <h2>${escHtml(tit.t)}</h2>
+    <h2 id="fichaTit">${escHtml(tit.t)}</h2>
     ${tit.sub ? `<div class="ficha-sub">${escHtml(tit.sub)}</div>` : ""}
     <div class="ref">${escHtml(d.ref)} · ${d.testamento === "AT" ? "Antiguo Testamento" : "Nuevo Testamento"}</div>
     <p class="resto-cargando resto-verso" aria-live="polite">${restoFallo ? "No llegó. Probá con «Reintentar», abajo." : "Cargando el versículo…"}</p>
@@ -10664,7 +10822,7 @@ function palabrasSeccion(d, palV, taller){
     const dice = (v, par) => esFam ? familiaDiceTxt(atDe(v), par) : "";
     const cab = parArriba ? `<div class="lx-g-par">${glosaPar(distintos[0])} · ${original(distintos[0])}${esFam && dice(vs[0], distintos[0]) ? ` · ${escHtml(dice(vs[0], distintos[0]))}` : ""}</div>` : "";
     const fila = v => { const t = otro(v), ps = pares(v);
-      return `<div class="lx-f"><span class="lx-ti" onclick='openPanel(nodeById[${JSON.stringify(t.id)}])'>${escHtml(t.title)} <span class="lx-rf">(${escHtml(t.ref)}${v.e.rel.curada ? " · también conexión anotada" : ""})</span></span>${parArriba ? "" : ` <span class="lx-gl">${ps.map(glosaPar).filter(Boolean).join(", ")}</span>`}
+      return `<div class="lx-f">${fichaVinculo(t.id, `${escHtml(t.title)} <span class="lx-rf">(${escHtml(t.ref)}${v.e.rel.curada ? " · también conexión anotada" : ""})</span>`, "lx-ti")}${parArriba ? "" : ` <span class="lx-gl">${ps.map(glosaPar).filter(Boolean).join(", ")}</span>`}
         ${parArriba ? "" : `<div class="lx-or">${ps.map(p => original(p) + (esFam && dice(v, p) ? ` · ${escHtml(dice(v, p))}` : "")).join("; ")}</div>`}</div>`; };
     return `<div class="lx-g${esFam ? " lx-fam" : ""}">${solo ? "" : `<div class="lx-g-t">${nombre} (${vs.length})</div>`}${cab}${esFam ? `<div class="lx-fam-d">La traducción griega del pasaje no usa esa palabra sino una pariente.</div>` : ""}${fichaListaRecortada(vs, fila)}</div>`;
   };
@@ -10797,10 +10955,10 @@ function fichaCerrar(){
 }
 function closePanel(){ fichaPila = []; fichaListaAbierta = null; fichaPantalla(false); lectorCerrar(); const abierta = document.getElementById("panel").classList.contains("open"); document.getElementById("panel").classList.remove("open");
   if (abierta && filtroPausa) filtroReanudar();   // ronda 19 (F12): al cerrar la ficha, el filtro en pausa vuelve
-  document.title = TITULO_SITIO; if (abierta) urlSync(); { const ls = document.getElementById("lexSide"); if (ls) ls.style.right = ""; } if (palabraAbierta){ palabraAbierta = null; lexMarcar(null); } if (typeof tiempoHighlight === "function") tiempoHighlight(null); }
+  document.title = tituloVista(); if (abierta) urlSync(); { const ls = document.getElementById("lexSide"); if (ls) ls.style.right = ""; } if (palabraAbierta){ palabraAbierta = null; lexMarcar(null); } if (typeof tiempoHighlight === "function") tiempoHighlight(null); }
 
 // ronda 37 (8, la K de Codex): el foco con la ficha abierta
-const FICHA_DETRAS = ["header", "#canvas", "#legend", "#hint", "#zoomControls", "#indexLayer", "#conexLayer", "#catredLayer", "#selLayer",
+const FICHA_DETRAS = ["#saltar", "header", "#canvas", "#legend", "#hint", "#zoomControls", "#indexLayer", "#conexLayer", "#catredLayer", "#selLayer",
   "#mapaLayer", "#candLayer", "#lexSide", "#dashLayer", "#cadenasLayer", "#recLayer", "#grafoEnf", "#redLista", "#redEntera",
   "#grafoElegir", "#curacionLayer", "#restoCargando", "#compTray", "#advPanel"];
 let fichaVuelta = null, fichaInertes = [];
@@ -10838,6 +10996,7 @@ function fichaFocoEstado(){
     fichaAncla = null; if (a.fila.isConnected && layoutMode === "indice"){ pon(); requestAnimationFrame(pon); }
   }
   fichaInertes.forEach(e => { e.inert = false; }); fichaInertes = [];
+  if (tapa) p.setAttribute("aria-modal", "true"); else p.removeAttribute("aria-modal");   // ronda 59 (B1)
   if (tapa) FICHA_DETRAS.forEach(s => document.querySelectorAll(s).forEach(e => { e.inert = true; fichaInertes.push(e); }));
   if (abierta && !p.contains(document.activeElement)){
     if (!fichaVuelta){ let v = document.activeElement; const fila = fichaFilaDe(lastPanelId);   // ronda 53 (A2): si era la lista o nada, la fila
@@ -10885,7 +11044,7 @@ function openCellPanel(book, cat, titles){
     </div>`).join("");
   body.innerHTML = `
     <div class="cat-tags"><span class="cat-tag" style="--cb:${catBg[cat]||catBg['Sin categoría']}; --ci:${catInk[cat]||catInk['Sin categoría']}">${cat}</span></div>
-    <h2>${book}</h2>
+    <h2 id="fichaTit">${book}</h2>
     <div class="ref">${titles.length} título${titles.length !== 1 ? "s" : ""}</div>
     <div class="ficha-lee"><button type="button" class="fbtn sel-guardar" data-ids="${titles.map(t => t.id).join(".")}" onclick="guardarIds(this.dataset.ids.split('.'))">☆ Guardar estos ${titles.length} en Mi selección</button></div>
     <div class="field"><label>Títulos en esta celda</label><div class="val">${items}</div></div>
@@ -11306,6 +11465,7 @@ function guardarEstos(){ guardarIds(canonSorted.filter(isVisible).map(n => n.id)
 function hdrMenuToggle(abrir){
   const m = document.getElementById("hdrMenu"), b = document.getElementById("hdrMore");
   const on = abrir !== undefined ? abrir : m.hidden;
+  if (!on && !m.hidden && m.contains(document.activeElement)) b.focus({ preventScroll: true });   // ronda 59 (C5)
   m.hidden = !on; b.setAttribute("aria-expanded", on);
   if (on){
     m.querySelector(".hm-tema").textContent = document.body.classList.contains("light") ? "Modo oscuro" : "Modo claro";
@@ -11363,14 +11523,19 @@ function renderFilterChips(){
   cont.classList.toggle("on", chips.length > 0);
   if (!chips.length){ cont.innerHTML = ""; return; }
   // ronda 27: la cuenta y las acciones van en la línea de la vista; en el teléfono, una línea en lugar de los chips
-  cont.innerHTML = `<span class="fc-tel">${chips.length === 1 ? "1 filtro" : chips.length + " filtros"} · <button type="button" onclick="advToggle(true)">Ver</button> · <button type="button" onclick="advClearAll()">Quitar</button></span>`
+  cont.innerHTML = `<span class="fc-tel">${chips.length === 1 ? "1 filtro" : chips.length + " filtros"} · <button type="button" onclick="advToggle(true, true)">Ver</button> · <button type="button" onclick="advClearAll()">Quitar</button></span>`
     + chips.join("") + `<button id="fcClear" onclick="advClearAll()">quitar todos</button>`;
 }
-function advToggle(force){
+// ronda 59 (B5): el botón dice si está abierto; al abrirlo desde un botón (conFoco), el foco va al panel, y al cerrarlo vuelve
+function advBoton(){ const b = document.getElementById("advToggleBtn"); return b.getClientRects().length ? b : document.getElementById("hdrMore"); }
+function advToggle(force, conFoco){
   const p = document.getElementById("advPanel");
-  const open = force !== undefined ? force : p.style.display === "none";
+  const open = force !== undefined ? force : p.style.display === "none", adentro = p.contains(document.activeElement);
   p.style.display = open ? "block" : "none";
+  document.getElementById("advToggleBtn").setAttribute("aria-expanded", String(open));
   if (open) advSyncUI();
+  if (open && conFoco) p.focus({ preventScroll: true });
+  if (!open && adentro) advBoton().focus({ preventScroll: true });
   try { localStorage.setItem("jeb-advopen", open ? "1" : "0"); } catch (e) {}
 }
 function advSerialize(){
@@ -11384,7 +11549,15 @@ function advRestore(s){
   guardadoLista(s.cats).forEach(c => activeCats.delete(c));
 }
 buildAdvPanel();
-document.getElementById("advToggleBtn").addEventListener("click", () => advToggle());
+document.getElementById("advToggleBtn").addEventListener("click", () => advToggle(undefined, true));
+document.addEventListener("keydown", e => {   // ronda 59 (B5): en el orden del Tab, el panel va después de su botón
+  if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) return;
+  const p = document.getElementById("advPanel"), a = document.activeElement; if (p.style.display !== "block" || !a) return;
+  const b = advBoton(), L = focoLista(p); if (!L.length) return;
+  if (a === b && !e.shiftKey){ e.preventDefault(); L[0].focus(); }
+  else if (e.shiftKey && (a === p || a === L[0])){ e.preventDefault(); b.focus(); }
+  else if (!e.shiftKey && a === L[L.length - 1]){ const T = focoLista(document.querySelector("header")), x = T[T.indexOf(b) + 1]; if (x){ e.preventDefault(); x.focus(); } }
+}, true);
 // ronda 22: Escape cierra el panel de Filtros (antes que la ficha)
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && document.getElementById("advPanel").style.display === "block"){ e.stopImmediatePropagation(); advToggle(false); }
@@ -11596,7 +11769,8 @@ let idxPuertasPleg = false;
 // ronda 32 (D-106): si el lector lo abrió o lo cerró, queda así la próxima vez
 try { const g = localStorage.getItem("jeb-puertas"); idxPuertasPleg = g ? g === "plegado" : (localStorage.getItem("jeb-puertas-visto") === "1" || esTelefono()); localStorage.setItem("jeb-puertas-visto", "1"); } catch (e) { idxPuertasPleg = esTelefono(); }
 const MARCAS_GLOSARIO = [["en-el-texto", "en el texto", "lexico"], ["anuncio", "anuncio", "profecia"], ["figura-marca", "figura", "tipologia"]];
-function idxPuertasRender(){
+function idxPuertasRender(){ focoMismo(document.getElementById("idxPuertas"), idxPuertasDibujar); }   // ronda 59 (B3)
+function idxPuertasDibujar(){
   const p = document.getElementById("idxPuertas"); if (!p) return;
   const q = (document.getElementById("search") || {}).value || "";
   p.classList.toggle("plegado", idxPuertasPleg); p.classList.add("ip-compacta");
@@ -11664,7 +11838,7 @@ function idxSetCursor(id, scroll){
   const row = indexRowByNodeId[id];
   if (row){ row.classList.add("cursor"); if (scroll) row.scrollIntoView({ block: "nearest" }); }
   // ronda 54 (A3): el Tab lleva a esta fila; si el foco estaba en otro título de la lista, pasa a este
-  const a = document.activeElement, enLista = a && a.classList && a.classList.contains("idx-title") && indexLayer.contains(a);
+  const a = document.activeElement, enLista = a && a.classList && (a.classList.contains("idx-title") || a.classList.contains("idx-sel")) && indexLayer.contains(a);   // ronda 59 (C4): o en su estrella
   idxTabFila();
   const t = row && row.querySelector(".idx-title");
   if (enLista && t && t !== a) t.focus({ preventScroll: true });
@@ -11678,7 +11852,7 @@ function idxTabFila(){
   let id = idxCursorId && ve(indexRowByNodeId[idxCursorId]) ? idxCursorId : null;
   if (!id){ const n = canonSorted.find(n => ve(indexRowByNodeId[n.id])); id = n ? n.id : null; }
   if (id === idxTabId) return;
-  [idxTabId, id].forEach((x, i) => { const t = x && indexRowByNodeId[x] && indexRowByNodeId[x].querySelector(".idx-title"); if (t) t.tabIndex = i ? 0 : -1; });
+  [idxTabId, id].forEach((x, i) => { const r = x && indexRowByNodeId[x]; if (r) r.querySelectorAll(".idx-title, .idx-sel").forEach(t => { t.tabIndex = i ? 0 : -1; }); });   // ronda 59 (C4): y su estrella
   idxTabId = id;
 }
 indexLayer.addEventListener("focusin", e => {   // un título que recibe el foco (Tab, un clic) pasa a ser el cursor
@@ -11695,7 +11869,11 @@ function idxMove(delta){
 document.addEventListener("keydown", (e) => {
   const tag = (document.activeElement && document.activeElement.tagName) || "";
   const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-  if (e.key === "Escape" && typing){ document.activeElement.blur(); return; }
+  if (e.key === "Escape" && typing){ const q = document.activeElement;   // ronda 59 (C7)
+    if (q.matches("#search, #cxBusca, #lexSideQ, .idx-libro-q") && q.value){ e.preventDefault();
+      if (q.id === "search") document.getElementById("searchClear").click(); else { q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); }
+      return; }
+    q.blur(); return; }
   if (typing) return;
   if (document.querySelector(".overlay[style*='flex']")) return; // lectio/repaso/comparador/export abiertos
   if (e.key === "/"){ e.preventDefault(); document.getElementById("search").focus(); document.getElementById("search").select(); return; }
@@ -11706,7 +11884,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "Escape"){ closePanel(); }
 });
 // ronda 54 (A3): Enter abre la fila del cursor si el foco está en la página o en una fila del índice; en otro botón, hace lo suyo
-function idxEnterAbre(){ const a = document.activeElement; return !a || a === document.body || !!(a.closest && a.closest("#indexLayer .idx-row")); }
+function idxEnterAbre(){ const a = document.activeElement; return !a || a === document.body || !!(a.closest && a.closest("#indexLayer .idx-row") && !a.closest(".idx-sel")); }   // ronda 59 (C4): en la estrella, Enter guarda
 // la fila del título abierto queda resaltada y a la vista
 function idxHighlight(id){
   Object.values(indexRowByNodeId).forEach(r => r.classList.remove("selected"));
@@ -11874,7 +12052,7 @@ function openCompare(){
     </div>
     ${summary}
     <div class="comp-scroll"><table class="comp-table">
-      <thead><tr><th></th>${items.map((n, i) => `<th><div class="comp-col-title" style="border-top:3px solid ${COMP_COLORS[i]}"><span class="cad-test ${n.testamento}">${n.testamento}</span> <span onclick='openPanel(nodeById[${JSON.stringify(n.id)}])'>${n.title}</span><small>${n.ref} · ${n.book}</small></div></th>`).join("")}</tr></thead>
+      <thead><tr><th></th>${items.map((n, i) => `<th><div class="comp-col-title" style="border-top:3px solid ${COMP_COLORS[i]}"><span class="cad-test ${n.testamento}">${n.testamento}</span> ${fichaVinculo(n.id, n.title, "comp-ir")}<small>${n.ref} · ${n.book}</small></div></th>`).join("")}</tr></thead>
       <tbody>
         ${row("Término original", n => n.term || "<i>(pendiente)</i>", "lex")}
         ${row("Transliteración", n => n.translit || "<i>(pendiente)</i>")}
