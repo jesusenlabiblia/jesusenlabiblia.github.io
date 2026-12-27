@@ -2736,6 +2736,17 @@ body.light{ --accent-blue-ink:#34608B; }
     #grafoEnf .ge-col.at .ge-libro{ position:sticky; top:calc(var(--en-cab-h, 0px) - 10px); z-index:2; background:var(--night);
       width:fit-content; margin-left:auto; }   /* ronda 55b: la caja (y su fondo), del ancho del nombre: no tapa las líneas */
   }
+  /* ─── ronda 60 ─── */
+  /* 1: la frase que une los dos versículos: un fondo suave y una raya debajo; la letra, la del versículo */
+  mark.cx-une{ background:rgba(201,162,39,.17); color:inherit; border-radius:2px; padding:0 1px; margin:0 -1px;
+    -webkit-box-decoration-break:clone; box-decoration-break:clone;
+    text-decoration:underline; text-decoration-color:var(--foco); text-decoration-thickness:1px; text-underline-offset:.2em; text-decoration-skip-ink:none; }
+  .cx-tx.con-frase{ display:block; overflow:visible; }   /* entero: con el tope de renglones, la frase podía quedar escondida */
+  .cx-une-ley{ margin:6px 0 0; font-size:var(--t-5); color:var(--ink-3); }
+  @media print{ mark.cx-une{ background:none; } }
+  /* 4 (C3): en el teléfono, con la letra agrandada, el nombre del sitio en dos renglones deja lugar al de la vista */
+  @media (max-width: 720px){ html[data-letra] header .brand{ white-space:normal; width:4.3em; line-height:1; } }
+  #panel .lx-mini{ max-height:calc(240px * var(--letra)); }   /* C7: más alto, si la letra es más grande */
   /* ─── ronda 59 ─── */
   /* C2: «Saltar al contenido», a la vista solo con el foco */
   .saltar:not(:focus){ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -3109,7 +3120,7 @@ function bvTocar(q){
   </div>
 </div>
 
-<script src="datos-v161-055ee07d.js" data-resto="datos-v161-resto-331a0145.js"></script>
+<script src="datos-v162-e757b8c7.js" data-resto="datos-v162-resto-d9e6342e.js"></script>
 <script>
 // Modo claro/oscuro: se aplica lo antes posible para minimizar el parpadeo,
 // y se recuerda en este navegador (localStorage funciona porque este archivo
@@ -3356,7 +3367,8 @@ const CONEX_PROVISIONAL = "Conexión provisional · pendiente de clasificación"
 function conexInfoDe(a, b){
   const A = nodeById[a], B = nodeById[b];
   const i = (A && A.conexInfo && A.conexInfo[b]) || (B && B.conexInfo && B.conexInfo[a]);
-  if (i) return { tipo: i[0], fuente: i[1], nota: i[2] };
+  // ronda 60: la frase que une, [los pedazos de a, los de b] (en los datos, primero los del origen)
+  if (i) return { tipo: i[0], fuente: i[1], nota: i[2], ...(i[3] ? { frase: A && A.conexInfo && A.conexInfo[b] ? [i[3], i[4]] : [i[4], i[3]] } : {}) };
   const enlazados = (A && (A.conectaCon || []).includes(b)) || (B && (B.conectaCon || []).includes(a));
   return enlazados ? { tipo: "", fuente: "", nota: "", provisional: true } : null;
 }
@@ -4845,13 +4857,18 @@ function lexMarcar(code){
 function lexMini(code, par){
   const titles = strongToTitles[code] || [], n = titles.length, H = code[0] === "H", v = VOC[code] || {};
   const pares = (lexParesDe[code] || []).slice().sort((a, b) => (b.h === par || b.g === par) - (a.h === par || a.g === par) || b.pares.length - a.pares.length).slice(0, 3);
-  const hayPar = pares.length > 0, conNombre = n <= 12, W = esTelefono() ? 400 : 520, PASO = 17;
+  const hayPar = pares.length > 0, conNombre = n <= 12, W = esTelefono() ? 400 : 520;
+  // ronda 60 (C7): la letra del dibujo, en px, para medir los nombres; con la letra más grande, los renglones más separados
+  const LETRA = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 * rotLetra() * 13, PASO = Math.max(17, LETRA * 1.2);
+  const ORIG_K = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--orig-k")) || 1;
+  const enCaja = (s, x) => { const m = rotAncho(s, "'Noto Serif Hebrew','Noto Serif',serif", LETRA * ORIG_K) / 2 + 3; return Math.min(W - m, Math.max(m, x)); };   // la palabra de la pareja, entera
+  const mide = (s, peso) => rotAncho(s, "'Source Sans 3', sans-serif", LETRA) * (peso ? 1.06 : 1);
   // con pareja, la palabra corrida hacia ella y los nombres en una columna del otro lado; sin pareja, en dos columnas
   const cx = hayPar ? Math.round(W * (H ? 0.6 : 0.4)) : W / 2;
   const lados = !conNombre ? [] : hayPar ? [titles] : [titles.slice(0, Math.ceil(n / 2)), titles.slice(Math.ceil(n / 2))];
   const filas = Math.max(0, ...lados.map(l => l.length));
   const Hh = conNombre ? Math.max(170, filas * PASO + 60) : 210, cy = Hh / 2 + 6;
-  const corto = (s, ancho) => { const k = Math.max(8, Math.floor(ancho / 6.1)); return s.length > k ? s.slice(0, k - 1) + "…" : s; };
+  const corto = (s, ancho) => { if (mide(s) <= ancho) return s; let k = s.length - 1; while (k > 3 && mide(s.slice(0, k).trimEnd() + "…") > ancho) k--; return s.slice(0, k).trimEnd() + "…"; };
   const punto = (t, x, y, txt) => `<g class="lxm-t" tabindex="0" role="link" aria-label="${escHtml(t.title + ", " + t.ref)}" onclick='openPanel(nodeById[${JSON.stringify(t.id)}])' onkeydown='if(event.key==="Enter")openPanel(nodeById[${JSON.stringify(t.id)}])'>
       <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="lxm-l"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${catColors[t.cat] || catColors["Sin categoría"]}"/>${txt}<title>${escHtml(t.title + " · " + t.ref)}</title></g>`;
   let puntos = "";
@@ -4868,11 +4885,13 @@ function lexMini(code, par){
   const px = H ? W - 46 : 46;
   const parejas = pares.map((p, i) => { const o = H ? p.g : p.h, vo = VOC[o] || {}, k = p.pares.length;
     const y = pares.length === 1 ? cy : cy - 50 + i * (100 / (pares.length - 1));
+    // ronda 60 (C7): «N pares», en el medio de la línea; con la rueda de los títulos (más de 12), entre la rueda y la pareja
+    const lado = H ? 1 : -1, tras = cx + lado * (69 + 4 + mide(k + (k === 1 ? " par" : " pares"), true) / 2), medio = (cx + px) / 2, xn = conNombre || (medio - tras) * lado > 0 ? medio : tras;
     return `<g class="lxm-p${par === o || (!par && i === 0) ? " on" : ""}" tabindex="0" role="link" aria-label="${escHtml((vo.lema || o) + (vo.glosa ? ", " + vo.glosa : "") + ": " + k + (k === 1 ? " par" : " pares") + " de títulos")}" onclick="openPalabra('${o}')" onkeydown="if(event.key==='Enter')openPalabra('${o}')">
       <line x1="${cx + (H ? 9 : -9)}" y1="${cy}" x2="${px + (H ? -9 : 9)}" y2="${y.toFixed(1)}" class="lxm-pl"/>
-      <text x="${((cx + px) / 2).toFixed(1)}" y="${((cy + y) / 2 - 7).toFixed(1)}" text-anchor="middle" class="lxm-pn">${k} ${k === 1 ? "par" : "pares"}</text>
+      <text x="${xn.toFixed(1)}" y="${(cy + (y - cy) * (xn - cx) / (px - cx) - 7).toFixed(1)}" text-anchor="middle" class="lxm-pn">${k} ${k === 1 ? "par" : "pares"}</text>
       <circle cx="${px}" cy="${y.toFixed(1)}" r="7" class="lxm-pc ${H ? "grc" : "heb"}"/>
-      <text x="${px}" y="${(y - 13).toFixed(1)}" text-anchor="middle" class="lxm-pw"${H ? ' lang="grc"' : ' lang="he"'}>${escHtml(vo.lema || o)}</text>
+      <text x="${enCaja(vo.lema || o, px).toFixed(1)}" y="${(y - 13).toFixed(1)}" text-anchor="middle" class="lxm-pw"${H ? ' lang="grc"' : ' lang="he"'}>${escHtml(vo.lema || o)}</text>
       ${vo.glosa ? `<text x="${px}" y="${(y + 21).toFixed(1)}" text-anchor="middle" class="lxm-pg">${escHtml(corto(vo.glosa, 90))}</text>` : ""}</g>`; }).join("");
   return `<svg class="lx-mini" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${escHtml((v.lema || code) + ": " + (hayPar ? "su pareja en la traducción griega y " : "") + n + (n === 1 ? " título" : " títulos"))}">
     ${parejas}${puntos}
@@ -7295,13 +7314,21 @@ function conexRows(){
 // Un lado del par. El rótulo dice el testamento solo cuando los dos lados
 // difieren: en los 13 pares AT → AT y los 2 NT → NT decir «Antiguo Testamento»
 // a los dos lados no informa nada, y ahí valen «Origen» y «Destino» (ronda 8: no todo es cumplimiento).
-function conexLado(n, rotulo, segundo){   // ronda 59 (A1): el título, un enlace; en el Tab, uno por tarjeta (el otro, con ← →)
+// ronda 60: el versículo con sus pedazos resaltados (literales, una sola vez cada uno y sin pisarse: lo controla el migrate)
+function conexFraseHtml(texto, pedazos){
+  let html = "", i = 0;
+  pedazos.map(p => [texto.indexOf(p), p]).sort((a, b) => a[0] - b[0]).forEach(([k, p]) => {
+    if (k < i) return;
+    html += `${texto.slice(i, k)}<mark class="cx-une">${p}</mark>`; i = k + p.length; });
+  return html + texto.slice(i);
+}
+function conexLado(n, rotulo, segundo, frase){   // ronda 59 (A1): el título, un enlace; en el Tab, uno por tarjeta (el otro, con ← →)
   const tit = fichaTitulo(n);
   return `<div class="cx-lado" onclick='openPanel(nodeById[${JSON.stringify(n.id)}])'>
     <div class="cx-et">${rotulo}</div>
     ${fichaVinculo(n.id, tit.t, "cx-ti", segundo)}
     <div class="cx-rf">${tit.sub ? tit.sub + " · " : ""}${n.ref}</div>
-    ${n.texto ? `<div class="cx-tx">“${n.texto}”</div>` : (versoFuera(n) || `<div class="cx-mas"><i>sin texto registrado</i></div>`)}
+    ${n.texto ? `<div class="cx-tx${frase ? " con-frase" : ""}">“${frase ? conexFraseHtml(n.texto, frase) : n.texto}”</div>` : (versoFuera(n) || `<div class="cx-mas"><i>sin texto registrado</i></div>`)}
   </div>`;
 }
 function conexCell(n){
@@ -7406,6 +7433,7 @@ function conexDibujar(){
 `;
   if (isFiltered() && !visRows.length && rows.length && !conexMostrarTodas) html += `<div class="cur-empty">Ninguna conexión coincide con el filtro.</div>`;
   let libroAntes = null, dibujadas = 0;
+  let leyenda = `<p class="cx-une-ley"><mark class="cx-une">Lo resaltado</mark> en los dos versículos es la frase que los une.</p>`;   // ronda 60: una vez, en la primera que la tiene (arriba de la lista la bajaba: D-106)
   rows.forEach(r => {
     const off = !isVisible(r.src) && !isVisible(r.dst);
     if (off && isFiltered() && !conexMostrarTodas) return;
@@ -7417,11 +7445,12 @@ function conexDibujar(){
     const info = conexInfoDe(r.src.id, r.dst.id);
     const tipoC = info ? (info.provisional ? "provisional" : info.tipo === "YHWH→Cristo" ? "de YHWH a Cristo" : conexTipoEt(info.tipo).toLowerCase()) : "conexión";   // ronda 39 (8)
     html += `<div class="cx-item${conexPar ? " abierta" : ""}"><button type="button" class="cx-comp${off ? " dim" : ""}" aria-expanded="${!!conexPar}"><span class="cx-c1">${escHtml(fichaTitulo(r.src).t)} <span class="cx-cr">(${escHtml(refCorta(r.src.ref))})</span></span><span class="cx-c2">→ ${escHtml(tipoC)} → ${escHtml(fichaTitulo(r.dst).t)} <span class="cx-cr">(${escHtml(refCorta(r.dst.ref))})</span></span></button><div class="cx-par${off ? " dim" : ""}">
-      ${conexLado(r.src, rotA)}
+      ${conexLado(r.src, rotA, false, info && info.frase && info.frase[0])}
       <div class="cx-puente"${info ? ` title="${escHtml(TIPOS_CONEXION[info.tipo] || "")}"` : ""}><span class="fl">→</span>${conexChip(info)}</div>
-      ${conexLado(r.dst, rotB, true)}
-      ${info && (info.nota || conexFuente(info)) ? `<div class="cx-nota-par">${info.nota ? escHtml(info.nota) : ""}${conexFuenteHtml(info)}</div>` : ""}
+      ${conexLado(r.dst, rotB, true, info && info.frase && info.frase[1])}
+      ${info && (info.nota || conexFuente(info) || info.frase) ? `<div class="cx-nota-par">${info.nota ? escHtml(info.nota) : ""}${conexFuenteHtml(info)}${info.frase ? leyenda : ""}</div>` : ""}
     </div></div>`;
+    if (info && info.frase) leyenda = "";
   });
   if (!rows.length) html += `<div class="cur-empty">${conexLibro || conexBusca.trim() ? `Ninguna conexión${conexLibro ? ` de ${escHtml(conexLibro)}` : ""}${conexBusca.trim() ? ` con «${escHtml(conexBusca.trim())}»` : ""}.` : "No hay conexiones anotadas en este CSV."}</div>`;
   else if (rows.some(r => (r.src.texto && r.src.version === "RVR1960") || (r.dst.texto && r.dst.version === "RVR1960")))
@@ -7542,6 +7571,9 @@ function catredDibujar(){
   cats.forEach((c, i) => { ang[c] = (i / cats.length) * 2 * Math.PI - Math.PI / 2; });
   const maxCount = Math.max(1, ...cats.map(c => count[c]));
   let rScale = d3.scaleSqrt().domain([0, maxCount]).range([angosto ? 5 : 6, 34]);   // D-85 (opción C): el máximo, según el radio (catredRMax)
+  // ronda 60 (C8): ningún círculo más chico que su número, con la letra que haya
+  const letraNum = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 * rotLetra() * 12;
+  const rDe = c => Math.max(rScale(count[c]), Math.hypot(rotAncho(String(count[c]), "'Source Sans 3', sans-serif", letraNum) * 1.06 / 2, letraNum * .35) + 1.5);
   const s = d3.select(svgEl);
   s.selectAll("*").remove();
   const isSelPair = l => catredSel && catredSel.type === "pair" && ((catredSel.a === l.a && catredSel.b === l.b) || (catredSel.a === l.b && catredSel.b === l.a));
@@ -7551,7 +7583,7 @@ function catredDibujar(){
     .attr("class", c => "catred-node" + (catredSel && catredSel.type === "cat" && catredSel.cat === c ? " on" : "") + (activeCats.has(c) ? "" : " off"))
     .on("mousemove", (e, c) => tipShow(e, `${c}\n${count[c]} título${count[c] !== 1 ? "s" : ""}${catredSel && catredSel.type === "cat" && catredSel.cat !== c ? `\n${(pair[[catredSel.cat, c].sort().join("|")] || 0)} compartidos con ${catredSel.cat}` : ""}`)).on("mouseleave", tipHide)
     .on("click", (e, c) => { e.stopPropagation(); catredElegir({ type: "cat", cat: c }, true); });
-  node.append("circle").attr("r", c => rScale(count[c])).attr("fill", c => catColors[c] || "#888");
+  node.append("circle").attr("r", rDe).attr("fill", c => catColors[c] || "#888");
   node.append("text").attr("class", "catred-count").attr("dy", "0.35em").attr("style", catNumEstilo).text(c => count[c]);   // ronda 54
   const lab = node.append("text").attr("class", "catred-label")
     .attr("text-anchor", c => Math.cos(ang[c]) > 0.2 ? "start" : Math.cos(ang[c]) < -0.2 ? "end" : "middle");
@@ -7569,7 +7601,7 @@ function catredDibujar(){
       lab.each(function(c){ const t = d3.select(this);
         (modo === "corto" ? [CATRED_CORTO[c] || c.split(" ")[0].replace(",", "")] : catredLineas(c)).forEach((x, i) => t.append("tspan").attr("x", 0).attr("dy", i ? "1.15em" : 0).text(x)); });
       const caja = {};
-      lab.each(function(c){ const b = this.getBBox(), co = Math.cos(ang[c]), si = Math.sin(ang[c]), r = rScale(count[c]), d = r + 8;
+      lab.each(function(c){ const b = this.getBBox(), co = Math.cos(ang[c]), si = Math.sin(ang[c]), r = rDe(c), d = r + 8;
         const x0 = co > 0.2 ? co * d : co < -0.2 ? co * d - b.width : co * d - b.width / 2;
         const y0 = si > 0.5 ? si * d : si < -0.5 ? si * d - b.height : si * d - b.height / 2;
         this.setAttribute("transform", `translate(${x0 - b.x},${y0 - b.y})`);
@@ -7587,7 +7619,7 @@ function catredDibujar(){
     const rMax = catredRMax(R);
     if (vuelta >= 3 || Math.abs(rMax - rScale.range()[1]) < 0.5) break;
     rScale = rScale.copy().range([rScale.range()[0], rMax]);
-    node.select("circle").attr("r", c => rScale(count[c]));
+    node.select("circle").attr("r", rDe);
   }
   const pos = {};
   cats.forEach(c => { pos[c] = { x: cx + R * Math.cos(ang[c]), y: cy + R * Math.sin(ang[c]), a: ang[c] }; });
@@ -8391,7 +8423,7 @@ function vistaInfo(modo){
                          c: `El mapa une dos temas cuando comparten títulos (la línea, más gruesa cuantos más comparten). ${toca(true)} un tema para ver sus títulos por libro, o una línea para ver los que comparten los dos. Debajo, todos los temas y todos los cruces.` }),
     conexiones: () => { const nPares = rawNodes.reduce((s, n) => s + (n.conectaCon || []).filter(t => nodeById[t]).length, 0);
                         return { t: "Conexiones anotadas", f: "Dos pasajes conectados, con la nota que los une.",
-                         c: `Las ${nPares} conexiones anotadas, cada una con su tipo y su nota, con los dos versículos enfrentados: de origen a destino. Casi todas van del Antiguo al Nuevo; las pestañas separan las que quedan dentro de un mismo Testamento. ${toca(true)} cualquiera de los dos lados para abrir su ficha.${esTelefono() ? "" : " Con el teclado, ↑ y ↓ pasan de una conexión a otra, ← y → van de un título al otro y Enter abre su ficha."}` }; },
+                         c: `Las ${nPares} conexiones anotadas, cada una con su tipo y su nota, con los dos versículos enfrentados: de origen a destino. Casi todas van del Antiguo al Nuevo; las pestañas separan las que quedan dentro de un mismo Testamento. ${rawNodes.some(n => Object.values(n.conexInfo || {}).some(i => i[3])) ? "Lo resaltado en los dos versículos es la frase que los une. " : ""}${toca(true)} cualquiera de los dos lados para abrir su ficha.${esTelefono() ? "" : " Con el teclado, ↑ y ↓ pasan de una conexión a otra, ← y → van de un título al otro y Enter abre su ficha."}` }; },
     cadenas:    () => { const nCad = rawNodes.filter(n => cadOut[n.id] && !cadIn[n.id]).length, enCad = new Set();
                         rawNodes.forEach(n => (n.conectaCon || []).forEach(t => { if (nodeById[t]) { enCad.add(n.id); enCad.add(t); } }));
                         return { t: "Cadenas de conexiones", f: "Un título que lleva a otro.",
@@ -9299,7 +9331,7 @@ document.addEventListener("keydown", e => {
   e.preventDefault(); e.stopPropagation();
   L[e.key === "Home" ? 0 : e.key === "End" ? L.length - 1 : (i + (e.key === "ArrowDown" ? 1 : -1) + L.length) % L.length].focus();
 }, true);
-document.addEventListener("focusout", e => { const a = e.relatedTarget; if (!a || !e.target.closest) return;
+document.addEventListener("focusout", e => { const a = e.relatedTarget; if (!a || !e.target.closest || a.contains(e.target)) return;   // ronda 60b: en Safari, un clic en el menú pasa el foco a la caja que lo contiene
   if (e.target.closest(".hdr-menu-w") && !a.closest(".hdr-menu-w") && !document.getElementById("hdrMenu").hidden) hdrMenuCerrar();
   if (e.target.closest("#panel .ficha-menu") && !a.closest(".ficha-menu")) fichaMenuCerrar();
   if (e.target.closest("#panel .fv-trad") && !a.closest(".fv-trad")) fichaTradCerrar(); });
@@ -9629,7 +9661,8 @@ function urlSync(push, id){
     if (push && urlListo && !urlDesdePop){
       // ronda 36c: una entrada de ficha (o de palabra) guarda cuántas fichas seguidas lleva el historial; la X las vuelve todas
       const u0 = urlRead(), st = history.state, ficha = (abierta || p.has("palabra")) ? ((u0.id || u0.palabra) ? ((st && st.ficha) || 0) + 1 : 1) : 0;
-      history.pushState(ficha ? { jeb: 1, ficha } : { jeb: 1 }, "", url);
+      const desde = ficha > 1 && st && st.desde || u0.vista || layoutMode;   // ronda 60: la vista en que se abrió la primera
+      history.pushState(ficha ? { jeb: 1, ficha, desde } : { jeb: 1 }, "", url);
     }
     else history.replaceState(history.state, "", url);
   } catch (e) {}
@@ -10949,6 +10982,8 @@ function fichaCerrar(){
   if (document.getElementById("panel").classList.contains("pantalla") && !lector){ fichaPantalla(false); return; }   // ronda 20 (F10)
   if (lector){ closePanel(); return; }   // ronda 27: cerrar la lectura vuelve a la lista
   // ronda 36c: la X vuelve todas las fichas seguidas (las flechas suman una entrada cada una) y cierra; el atrás, de a una
+  // ronda 60: si con la ficha abierta se cambió de vista, volver las fichas llevaba a la vista de antes: se cierra acá, en la nueva
+  if (history.state && history.state.desde && history.state.desde !== layoutMode && document.getElementById("panel").classList.contains("open")){ if (!fichaListaReponer()){ closePanel(); history.replaceState({ jeb: 1 }, "", location.href); } return; }
   if (history.state && history.state.ficha > 0 && document.getElementById("panel").classList.contains("open")){ fichaCerrando = true; history.go(-history.state.ficha); }
   else if (history.state && history.state.jeb && document.getElementById("panel").classList.contains("open")) history.back();
   else if (!fichaListaReponer()) closePanel();   // ronda 20 (F7): una ficha abierta desde una lista devuelve la lista
@@ -11997,9 +12032,9 @@ function glosaSinCodigos(s){
     .replace(/(?:;\s*){2,}/g, "; ").replace(/,\s*;/g, ";").replace(/;\s*,/g, ";").replace(/;\s*\./g, ".").replace(/\.\s*\./g, ".")
     .replace(/\s{2,}/g, " ").replace(/^[\s;,.]+/, "").trim();
 }
-function compGlosa(n, code){
-  const g = (n.lemaInfo || []).find(x => x.code === code);
-  return g ? { text: g.text, freq: validFreq(code, g.freq) } : { text: "", freq: null };
+function compGlosa(n, code){   // ronda 60: la glosa breve; la del Strong (cortada a 90 caracteres casi siempre), solo si no hay breve y está entera
+  const g = (n.lemaInfo || []).find(x => x.code === code), breve = (VOC[code] || {}).glosa;
+  return g ? { text: breve ? escHtml(breve) : ogCortada(g.text) ? "" : g.text, freq: validFreq(code, g.freq) } : { text: "", freq: null };
 }
 function openCompare(){
   if (restoAntes(openCompare)) return;   // ronda 36b
